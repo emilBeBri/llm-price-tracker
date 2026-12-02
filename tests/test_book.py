@@ -11,7 +11,7 @@ import pytest
 from pydantic import ValidationError
 
 from llm_price_tracker import estimate_cost, get_price, load_book, save_book
-from llm_price_tracker.book import DATA_PATH
+from llm_price_tracker.book import DATA_PATH, model_key
 from llm_price_tracker.models import (
     STANDARD,
     ModelEntry,
@@ -182,7 +182,9 @@ def test_shipped_book_parses_and_is_non_empty():
     shipped = load_book(DATA_PATH)
     assert shipped.models
     for model_id, entry in shipped.models.items():
-        assert entry.id == model_id
+        # Every key is `<vendor>/<id>`: the id alone stopped being an identity
+        # the day two hosts published one model under the same name.
+        assert model_id == model_key(entry.vendor, entry.id)
         std = entry.tiers.get(STANDARD)
         assert std is not None, f'{model_id} has no standard tier'
         assert std.input >= 0 and std.output >= 0
@@ -644,3 +646,57 @@ def test_book_without_history_serialises_without_the_key(tmp_path):
     path = tmp_path / 'prices.json'
     save_book(b, path)
     assert 'history' not in path.read_text()
+
+
+# --------------------------------------------------------------------------- #
+# Two hosts, one wire id. The collision vendor-qualified keys exist for.
+# --------------------------------------------------------------------------- #
+def test_two_vendors_publishing_one_id_keep_their_own_price():
+    """Regolo and Inco both publish `deepseek-v4.1-flash`, at different rates.
+
+    Under id-only keys the second vendor could not exist: whichever refresh ran
+    last owned the single row, and a consumer looking the id up was quoted the
+    other host's price without a word. The key carries the vendor now, so both
+    rows live in the book and the id alone is no longer an answer.
+    """
+    entries = {
+        model_key('regolo', 'deepseek-v4.1-flash'): ModelEntry(
+            id='deepseek-v4.1-flash',
+            vendor='regolo',
+            tiers={STANDARD: Price(input=0.495, output=1.98)},
+        ),
+        model_key('inco', 'deepseek-v4.1-flash'): ModelEntry(
+            id='deepseek-v4.1-flash',
+            vendor='inco',
+            tiers={STANDARD: Price(input=0.30, output=1.20)},
+        ),
+    }
+    b = PriceBook(updated_at='2026-12-02', models=entries)
+
+    assert get_price('inco/deepseek-v4.1-flash', book=b).input == 0.30
+    assert get_price('deepseek-v4.1-flash', book=b, vendor='inco').input == 0.30
+    assert get_price('deepseek-v4.1-flash', book=b, vendor='regolo').input == 0.495
+
+
+def test_a_bare_id_two_vendors_publish_is_ambiguous_not_a_guess():
+    """None, not the first row the dict happens to yield."""
+    entries = {
+        model_key(vendor, 'deepseek-v4.1-flash'): ModelEntry(
+            id='deepseek-v4.1-flash',
+            vendor=vendor,
+            tiers={STANDARD: Price(input=rate, output=rate)},
+        )
+        for vendor, rate in (('regolo', 0.495), ('inco', 0.30))
+    }
+    b = PriceBook(updated_at='2026-12-02', models=entries)
+
+    assert get_price('deepseek-v4.1-flash', book=b) is None
+    assert get_price('deepseek-v4.1-flash', book=b, vendor='nobody') is None
+    # A single-vendor id still resolves bare — ambiguity is the new failure,
+    # not a new requirement to qualify everything.
+    assert get_price('deepseek-v4.1-flash', book=PriceBook(
+        updated_at='2026-12-02',
+        models={model_key('regolo', 'deepseek-v4.1-flash'): entries[
+            model_key('regolo', 'deepseek-v4.1-flash')
+        ]},
+    )).input == 0.495

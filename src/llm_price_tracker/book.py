@@ -120,20 +120,66 @@ def _fold(model_id: str) -> str:
     return model_id.replace('.', '-').lower()
 
 
-def get_entry(model_id: str, book: PriceBook | None = None) -> ModelEntry | None:
-    """Exact lookup first; on a miss, a unique dot/dash-insensitive match.
+def model_key(vendor: str, model_id: str) -> str:
+    """The book key for one vendor's row: `<vendor>/<wire id>`.
 
-    Ambiguity returns None rather than a guess — two book ids folding to the
-    same key means the caller's id genuinely underdetermines the model, and a
-    wrong price is worse than a missing one.
+    An id alone does not identify a price. Several hosts serve the same
+    open-weight model under the same vendor wire id — Regolo and Inco both
+    publish `deepseek-v4.1-flash` — and a book keyed on the id could hold only
+    one of them: the second refresh found the row already present and rewrote
+    its vendor, so the first host's rate became the second's without a word.
+    Qualifying the key lets both rows exist and turns the collision into a
+    visible fact instead of a silent resolution.
+    """
+    return f'{vendor}/{model_id}'
+
+
+def _names_entry(entry: ModelEntry, target: str) -> bool:
+    """Whether `target` names `entry`, as `<vendor>/<id>` or as bare `<id>`."""
+    folded = _fold(target)
+    return folded in {_fold(entry.id), _fold(model_key(entry.vendor, entry.id))}
+
+
+def get_entry(
+    model_id: str,
+    book: PriceBook | None = None,
+    vendor: str | None = None,
+) -> ModelEntry | None:
+    """One row: by `<vendor>/<id>`, by bare id, or by a legacy bare key.
+
+    The id-only form is the one that bit. `deepseek-v4.1-flash` is published by
+    more than one host, and answering with "whichever row the dict yielded"
+    priced a caller at another vendor's rates — the Regolo row shadowed the
+    Inco row in a consumer that had never heard of Regolo. An ambiguous bare id
+    now returns None, which is what this function claimed all along and what the
+    id-keyed schema made impossible to honour.
+
+    Pass `vendor` whenever the caller knows which host it is pricing. It both
+    disambiguates a shared id and turns "this host publishes no row" into an
+    honest None instead of a neighbour's price.
     """
     b = book or load_book()
-    entry = b.get(model_id)
-    if entry is not None:
+
+    def _ok(e):
+        return vendor is None or e.vendor == vendor
+
+    # 1. The literal key. A file may spell a key that is not a form of the id
+    #    (a legacy or hand-edited row), and an exact spelling is a statement of
+    #    intent that folding must never overrule.
+    entry = b.models.get(model_id)
+    if entry is not None and _ok(entry):
         return entry
-    folded = _fold(model_id)
-    matches = [k for k in b.models if _fold(k) == folded]
-    return b.models[matches[0]] if len(matches) == 1 else None
+    # 2. An exact id, before any folding: the dotted and dashed spellings of the
+    #    same model both fold together, and `m-1-0` must beat `m-1.0` when it is
+    #    the id actually asked for.
+    exact = [e for e in b.models.values() if e.id == model_id and _ok(e)]
+    if len(exact) == 1:
+        return exact[0]
+    # 3. Folded, on either spelling of the name, when that leaves exactly one
+    #    row. Two vendors publishing one id is the case this schema exists for:
+    #    name the vendor, or get None.
+    candidates = [e for e in b.models.values() if _names_entry(e, model_id) and _ok(e)]
+    return candidates[0] if len(candidates) == 1 else None
 
 
 def get_price(
@@ -141,6 +187,7 @@ def get_price(
     tier: str = STANDARD,
     book: PriceBook | None = None,
     at: datetime | None = None,
+    vendor: str | None = None,
 ) -> Price | None:
     """Return one tier's rates, or None if the model or tier is unknown.
 
@@ -161,7 +208,7 @@ def get_price(
     None means "not published here" and callers must handle it. This function
     will not substitute a zero, because a silent $0 is how a billing bug hides.
     """
-    entry = get_entry(model_id, book)
+    entry = get_entry(model_id, book, vendor)
     if entry is None:
         return None
     if at is None:
@@ -187,6 +234,7 @@ def estimate_cost(
     tier: str = STANDARD,
     book: PriceBook | None = None,
     at: datetime | None = None,
+    vendor: str | None = None,
 ) -> float | None:
     """USD for one call's usage, or None when the model/tier is unknown.
 
@@ -205,7 +253,7 @@ def estimate_cost(
     full input rate. That over-states rather than under-states, and it beats
     inventing a discount multiplier: this book records what vendors publish.
     """
-    price = get_price(model_id, tier, book, at=at)
+    price = get_price(model_id, tier, book, at=at, vendor=vendor)
     if price is None:
         return None
     if (

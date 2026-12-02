@@ -1,97 +1,7 @@
 {
   "updated_at": "2026-11-23",
   "models": {
-    "apertus-70b": {
-      "id": "apertus-70b",
-      "vendor": "regolo",
-      "tiers": {
-        "standard": {
-          "input": 1.1,
-          "output": 3.74,
-          "effective_from": "2026-11-09"
-        }
-      },
-      "sources": [
-        "regolo"
-      ],
-      "history": {
-        "standard": [
-          {
-            "input": 0.44,
-            "output": 2.31,
-            "effective_from": "2026-11-01"
-          }
-        ]
-      }
-    },
-    "babbage-002": {
-      "id": "babbage-002",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 0.4,
-          "output": 0.4,
-          "effective_from": "2026-08-01"
-        }
-      },
-      "sources": [
-        "openai"
-      ]
-    },
-    "brick-complexity-pro": {
-      "id": "brick-complexity-pro",
-      "vendor": "regolo",
-      "tiers": {
-        "standard": {
-          "input": 0.11,
-          "output": 0.44,
-          "effective_from": "2026-11-01"
-        }
-      },
-      "sources": [
-        "regolo"
-      ]
-    },
-    "brick-v1-beta": {
-      "id": "brick-v1-beta",
-      "vendor": "regolo",
-      "tiers": {
-        "standard": {
-          "input": 0.11,
-          "output": 0.22,
-          "effective_from": "2026-11-09"
-        }
-      },
-      "sources": [
-        "regolo"
-      ],
-      "history": {
-        "standard": [
-          {
-            "input": 0.0,
-            "output": 0.0,
-            "effective_from": "2026-11-01"
-          }
-        ]
-      }
-    },
-    "chatgpt-image-latest": {
-      "id": "chatgpt-image-latest",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 8.0,
-          "output": 32.0,
-          "cache_read": 2.0,
-          "effective_from": "2026-09-09"
-        }
-      },
-      "sources": [
-        "openai"
-      ],
-      "note": "Image-modality rate, as published. The same model also bills text at $5.00/1M in ($1.25 cached) and $10.00/1M out."
-    },
-    "claude-fable-5": {
+    "anthropic/claude-fable-5": {
       "id": "claude-fable-5",
       "vendor": "anthropic",
       "tiers": {
@@ -108,7 +18,7 @@
         "llm-prices.com"
       ]
     },
-    "claude-fable-5.1": {
+    "anthropic/claude-fable-5.1": {
       "id": "claude-fable-5.1",
       "vendor": "anthropic",
       "tiers": {
@@ -125,7 +35,7 @@
         "openrouter"
       ]
     },
-    "claude-fable-5.2": {
+    "anthropic/claude-fable-5.2": {
       "id": "claude-fable-5.2",
       "vendor": "anthropic",
       "tiers": {
@@ -142,7 +52,7 @@
         "openrouter"
       ]
     },
-    "claude-haiku-3.5": {
+    "anthropic/claude-haiku-3.5": {
       "id": "claude-haiku-3.5",
       "vendor": "anthropic",
       "tiers": {
@@ -158,7 +68,7 @@
         "anthropic"
       ]
     },
-    "claude-haiku-4.5": {
+    "anthropic/claude-haiku-4.5": {
       "id": "claude-haiku-4.5",
       "vendor": "anthropic",
       "tiers": {
@@ -174,7 +84,7 @@
         "anthropic"
       ]
     },
-    "claude-haiku-5.5": {
+    "anthropic/claude-haiku-5.5": {
       "id": "claude-haiku-5.5",
       "vendor": "anthropic",
       "tiers": {
@@ -210,7 +120,7 @@
         ]
       }
     },
-    "claude-mythos-5": {
+    "anthropic/claude-mythos-5": {
       "id": "claude-mythos-5",
       "vendor": "anthropic",
       "tiers": {
@@ -227,7 +137,7 @@
         "llm-prices.com"
       ]
     },
-    "claude-mythos-5.1": {
+    "anthropic/claude-mythos-5.1": {
       "id": "claude-mythos-5.1",
       "vendor": "anthropic",
       "tiers": {
@@ -243,7 +153,7 @@
         "anthropic"
       ]
     },
-    "claude-mythos-5.2": {
+    "anthropic/claude-mythos-5.2": {
       "id": "claude-mythos-5.2",
       "vendor": "anthropic",
       "tiers": {
@@ -259,7 +169,7 @@
         "anthropic"
       ]
     },
-    "claude-opus-4": {
+    "anthropic/claude-opus-4": {
       "id": "claude-opus-4",
       "vendor": "anthropic",
       "tiers": {
@@ -276,7 +186,7 @@
         "llm-prices.com"
       ]
     },
-    "claude-opus-4.1": {
+    "anthropic/claude-opus-4.1": {
       "id": "claude-opus-4.1",
       "vendor": "anthropic",
       "tiers": {
@@ -292,7 +202,7 @@
         "anthropic"
       ]
     },
-    "claude-opus-4.5": {
+    "anthropic/claude-opus-4.5": {
       "id": "claude-opus-4.5",
       "vendor": "anthropic",
       "tiers": {
@@ -308,7 +218,7 @@
         "anthropic"
       ]
     },
-    "claude-opus-4.6": {
+    "anthropic/claude-opus-4.6": {
       "id": "claude-opus-4.6",
       "vendor": "anthropic",
       "tiers": {
@@ -324,7 +234,7 @@
         "anthropic"
       ]
     },
-    "claude-opus-4.7": {
+    "anthropic/claude-opus-4.7": {
       "id": "claude-opus-4.7",
       "vendor": "anthropic",
       "tiers": {
@@ -340,7 +250,7 @@
         "anthropic"
       ]
     },
-    "claude-opus-4.8": {
+    "anthropic/claude-opus-4.8": {
       "id": "claude-opus-4.8",
       "vendor": "anthropic",
       "tiers": {
@@ -356,7 +266,7 @@
         "anthropic"
       ]
     },
-    "claude-opus-5": {
+    "anthropic/claude-opus-5": {
       "id": "claude-opus-5",
       "vendor": "anthropic",
       "tiers": {
@@ -372,7 +282,7 @@
         "anthropic"
       ]
     },
-    "claude-opus-5.5": {
+    "anthropic/claude-opus-5.5": {
       "id": "claude-opus-5.5",
       "vendor": "anthropic",
       "tiers": {
@@ -389,7 +299,7 @@
         "openrouter"
       ]
     },
-    "claude-sonnet-4": {
+    "anthropic/claude-sonnet-4": {
       "id": "claude-sonnet-4",
       "vendor": "anthropic",
       "tiers": {
@@ -405,7 +315,7 @@
         "anthropic"
       ]
     },
-    "claude-sonnet-4.5": {
+    "anthropic/claude-sonnet-4.5": {
       "id": "claude-sonnet-4.5",
       "vendor": "anthropic",
       "tiers": {
@@ -422,7 +332,7 @@
         "llm-prices.com"
       ]
     },
-    "claude-sonnet-4.6": {
+    "anthropic/claude-sonnet-4.6": {
       "id": "claude-sonnet-4.6",
       "vendor": "anthropic",
       "tiers": {
@@ -438,7 +348,7 @@
         "anthropic"
       ]
     },
-    "claude-sonnet-5": {
+    "anthropic/claude-sonnet-5": {
       "id": "claude-sonnet-5",
       "vendor": "anthropic",
       "tiers": {
@@ -455,7 +365,7 @@
         "llm-prices.com"
       ]
     },
-    "claude-sonnet-5.5": {
+    "anthropic/claude-sonnet-5.5": {
       "id": "claude-sonnet-5.5",
       "vendor": "anthropic",
       "tiers": {
@@ -473,35 +383,7 @@
         "openrouter"
       ]
     },
-    "codestral-2508": {
-      "id": "codestral-2508",
-      "vendor": "mistral",
-      "tiers": {
-        "standard": {
-          "input": 0.3,
-          "output": 0.9,
-          "effective_from": "2026-11-14"
-        }
-      },
-      "sources": [
-        "mistral"
-      ]
-    },
-    "davinci-002": {
-      "id": "davinci-002",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 2.0,
-          "output": 2.0,
-          "effective_from": "2026-08-01"
-        }
-      },
-      "sources": [
-        "openai"
-      ]
-    },
-    "deepseek-flash": {
+    "deepseek/deepseek-flash": {
       "id": "deepseek-flash",
       "vendor": "deepseek",
       "tiers": {
@@ -546,7 +428,7 @@
       ],
       "note": "Peak windows are 01:00-04:00 and 06:00-10:00 UTC, Monday through Friday, excluding Chinese public holidays. The book cannot represent the exclusion, so a weekday public holiday prices at peak."
     },
-    "deepseek-v4-flash": {
+    "deepseek/deepseek-v4-flash": {
       "id": "deepseek-v4-flash",
       "vendor": "deepseek",
       "tiers": {
@@ -638,7 +520,7 @@
         ]
       }
     },
-    "deepseek-v4-flash-vision-exp": {
+    "deepseek/deepseek-v4-flash-vision-exp": {
       "id": "deepseek-v4-flash-vision-exp",
       "vendor": "deepseek",
       "tiers": {
@@ -723,7 +605,7 @@
         ]
       }
     },
-    "deepseek-v4-pro": {
+    "deepseek/deepseek-v4-pro": {
       "id": "deepseek-v4-pro",
       "vendor": "deepseek",
       "tiers": {
@@ -780,22 +662,7 @@
         ]
       }
     },
-    "deepseek-v4.1-flash": {
-      "id": "deepseek-v4.1-flash",
-      "vendor": "regolo",
-      "tiers": {
-        "standard": {
-          "input": 0.495,
-          "output": 1.98,
-          "effective_from": "2026-11-21"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "regolo"
-      ]
-    },
-    "gemini-2.0-flash": {
+    "google/gemini-2.0-flash": {
       "id": "gemini-2.0-flash",
       "vendor": "google",
       "tiers": {
@@ -811,7 +678,7 @@
         "llm-prices.com"
       ]
     },
-    "gemini-2.0-flash-lite": {
+    "google/gemini-2.0-flash-lite": {
       "id": "gemini-2.0-flash-lite",
       "vendor": "google",
       "tiers": {
@@ -826,7 +693,7 @@
         "llm-prices.com"
       ]
     },
-    "gemini-2.5-computer-use-preview-10-2025": {
+    "google/gemini-2.5-computer-use-preview-10-2025": {
       "id": "gemini-2.5-computer-use-preview-10-2025",
       "vendor": "google",
       "tiers": {
@@ -840,7 +707,7 @@
         "google"
       ]
     },
-    "gemini-2.5-flash": {
+    "google/gemini-2.5-flash": {
       "id": "gemini-2.5-flash",
       "vendor": "google",
       "tiers": {
@@ -856,7 +723,7 @@
         "llm-prices.com"
       ]
     },
-    "gemini-2.5-flash-image": {
+    "google/gemini-2.5-flash-image": {
       "id": "gemini-2.5-flash-image",
       "vendor": "google",
       "tiers": {
@@ -871,7 +738,7 @@
       ],
       "note": "output is the TEXT rate; Google's page publishes only $0.039/image, which is $30/M image-output tokens at 1290 tokens per image"
     },
-    "gemini-2.5-flash-lite": {
+    "google/gemini-2.5-flash-lite": {
       "id": "gemini-2.5-flash-lite",
       "vendor": "google",
       "tiers": {
@@ -887,7 +754,7 @@
         "llm-prices.com"
       ]
     },
-    "gemini-2.5-flash-lite-preview": {
+    "google/gemini-2.5-flash-lite-preview": {
       "id": "gemini-2.5-flash-lite-preview",
       "vendor": "google",
       "tiers": {
@@ -902,7 +769,7 @@
         "google"
       ]
     },
-    "gemini-2.5-flash-native-audio": {
+    "google/gemini-2.5-flash-native-audio": {
       "id": "gemini-2.5-flash-native-audio",
       "vendor": "google",
       "tiers": {
@@ -916,7 +783,7 @@
         "google"
       ]
     },
-    "gemini-2.5-flash-preview-tts": {
+    "google/gemini-2.5-flash-preview-tts": {
       "id": "gemini-2.5-flash-preview-tts",
       "vendor": "google",
       "tiers": {
@@ -930,7 +797,7 @@
         "google"
       ]
     },
-    "gemini-2.5-pro": {
+    "google/gemini-2.5-pro": {
       "id": "gemini-2.5-pro",
       "vendor": "google",
       "tiers": {
@@ -963,7 +830,7 @@
         ]
       }
     },
-    "gemini-2.5-pro-preview-tts": {
+    "google/gemini-2.5-pro-preview-tts": {
       "id": "gemini-2.5-pro-preview-tts",
       "vendor": "google",
       "tiers": {
@@ -977,7 +844,7 @@
         "google"
       ]
     },
-    "gemini-3-flash-preview": {
+    "google/gemini-3-flash-preview": {
       "id": "gemini-3-flash-preview",
       "vendor": "google",
       "tiers": {
@@ -993,7 +860,7 @@
         "llm-prices.com"
       ]
     },
-    "gemini-3-pro-image": {
+    "google/gemini-3-pro-image": {
       "id": "gemini-3-pro-image",
       "vendor": "google",
       "tiers": {
@@ -1007,7 +874,7 @@
         "google"
       ]
     },
-    "gemini-3.1-flash-image": {
+    "google/gemini-3.1-flash-image": {
       "id": "gemini-3.1-flash-image",
       "vendor": "google",
       "tiers": {
@@ -1021,7 +888,7 @@
         "google"
       ]
     },
-    "gemini-3.1-flash-lite": {
+    "google/gemini-3.1-flash-lite": {
       "id": "gemini-3.1-flash-lite",
       "vendor": "google",
       "tiers": {
@@ -1036,7 +903,7 @@
         "google"
       ]
     },
-    "gemini-3.1-flash-lite-image": {
+    "google/gemini-3.1-flash-lite-image": {
       "id": "gemini-3.1-flash-lite-image",
       "vendor": "google",
       "tiers": {
@@ -1050,7 +917,7 @@
         "google"
       ]
     },
-    "gemini-3.1-flash-live-preview": {
+    "google/gemini-3.1-flash-live-preview": {
       "id": "gemini-3.1-flash-live-preview",
       "vendor": "google",
       "tiers": {
@@ -1064,7 +931,7 @@
         "google"
       ]
     },
-    "gemini-3.1-flash-tts-preview": {
+    "google/gemini-3.1-flash-tts-preview": {
       "id": "gemini-3.1-flash-tts-preview",
       "vendor": "google",
       "tiers": {
@@ -1078,7 +945,7 @@
         "google"
       ]
     },
-    "gemini-3.1-pro-preview": {
+    "google/gemini-3.1-pro-preview": {
       "id": "gemini-3.1-pro-preview",
       "vendor": "google",
       "tiers": {
@@ -1110,7 +977,7 @@
         ]
       }
     },
-    "gemini-3.5-flash": {
+    "google/gemini-3.5-flash": {
       "id": "gemini-3.5-flash",
       "vendor": "google",
       "tiers": {
@@ -1126,7 +993,7 @@
         "llm-prices.com"
       ]
     },
-    "gemini-3.5-flash-lite": {
+    "google/gemini-3.5-flash-lite": {
       "id": "gemini-3.5-flash-lite",
       "vendor": "google",
       "tiers": {
@@ -1142,7 +1009,7 @@
         "llm-prices.com"
       ]
     },
-    "gemini-3.5-live-translate-preview": {
+    "google/gemini-3.5-live-translate-preview": {
       "id": "gemini-3.5-live-translate-preview",
       "vendor": "google",
       "tiers": {
@@ -1156,7 +1023,7 @@
         "google"
       ]
     },
-    "gemini-3.5-transcribe": {
+    "google/gemini-3.5-transcribe": {
       "id": "gemini-3.5-transcribe",
       "vendor": "google",
       "tiers": {
@@ -1170,7 +1037,7 @@
         "google"
       ]
     },
-    "gemini-3.5-transcribe-live": {
+    "google/gemini-3.5-transcribe-live": {
       "id": "gemini-3.5-transcribe-live",
       "vendor": "google",
       "tiers": {
@@ -1184,7 +1051,7 @@
         "google"
       ]
     },
-    "gemini-3.6-flash": {
+    "google/gemini-3.6-flash": {
       "id": "gemini-3.6-flash",
       "vendor": "google",
       "tiers": {
@@ -1220,7 +1087,7 @@
         ]
       }
     },
-    "gemini-3.7-flash": {
+    "google/gemini-3.7-flash": {
       "id": "gemini-3.7-flash",
       "vendor": "google",
       "tiers": {
@@ -1238,7 +1105,7 @@
       ],
       "note": "introductory rate through 2026-12-31; RISES to 1.50/7.50 on 2027-01-01"
     },
-    "gemini-3.8-flash": {
+    "google/gemini-3.8-flash": {
       "id": "gemini-3.8-flash",
       "vendor": "google",
       "tiers": {
@@ -1264,7 +1131,7 @@
       ],
       "note": "introductory rate through 2026-12-31; RISES to 1.50/7.50 on 2027-01-01"
     },
-    "gemini-3.8-flash-lite-tts": {
+    "google/gemini-3.8-flash-lite-tts": {
       "id": "gemini-3.8-flash-lite-tts",
       "vendor": "google",
       "tiers": {
@@ -1295,7 +1162,7 @@
         ]
       }
     },
-    "gemini-3.8-flash-tts": {
+    "google/gemini-3.8-flash-tts": {
       "id": "gemini-3.8-flash-tts",
       "vendor": "google",
       "tiers": {
@@ -1326,7 +1193,7 @@
         ]
       }
     },
-    "gemini-3.8-live": {
+    "google/gemini-3.8-live": {
       "id": "gemini-3.8-live",
       "vendor": "google",
       "tiers": {
@@ -1340,7 +1207,7 @@
         "google"
       ]
     },
-    "gemini-4-argon": {
+    "google/gemini-4-argon": {
       "id": "gemini-4-argon",
       "vendor": "google",
       "tiers": {
@@ -1366,7 +1233,7 @@
       ],
       "note": "No rate was published anywhere readable before 2026-10-16; a pre-2026-10-16 call therefore has no recorded rate, and price_at() extrapolates this row for it."
     },
-    "gemini-4-carbon": {
+    "google/gemini-4-carbon": {
       "id": "gemini-4-carbon",
       "vendor": "google",
       "tiers": {
@@ -1391,7 +1258,7 @@
         "openrouter"
       ]
     },
-    "gemini-4-hydrogen": {
+    "google/gemini-4-hydrogen": {
       "id": "gemini-4-hydrogen",
       "vendor": "google",
       "tiers": {
@@ -1408,7 +1275,7 @@
         "openrouter"
       ]
     },
-    "gemini-4-neon": {
+    "google/gemini-4-neon": {
       "id": "gemini-4-neon",
       "vendor": "google",
       "tiers": {
@@ -1425,7 +1292,7 @@
         "openrouter"
       ]
     },
-    "gemini-nano-banana-2.1": {
+    "google/gemini-nano-banana-2.1": {
       "id": "gemini-nano-banana-2.1",
       "vendor": "google",
       "tiers": {
@@ -1440,7 +1307,7 @@
         "openrouter"
       ]
     },
-    "gemini-omni-1.1-flash": {
+    "google/gemini-omni-1.1-flash": {
       "id": "gemini-omni-1.1-flash",
       "vendor": "google",
       "tiers": {
@@ -1454,7 +1321,7 @@
         "google"
       ]
     },
-    "gemini-omni-1.2-flash": {
+    "google/gemini-omni-1.2-flash": {
       "id": "gemini-omni-1.2-flash",
       "vendor": "google",
       "tiers": {
@@ -1469,7 +1336,7 @@
         "openrouter"
       ]
     },
-    "gemini-omni-flash-preview": {
+    "google/gemini-omni-flash-preview": {
       "id": "gemini-omni-flash-preview",
       "vendor": "google",
       "tiers": {
@@ -1483,7 +1350,7 @@
         "google"
       ]
     },
-    "gemini-robotics-er": {
+    "google/gemini-robotics-er": {
       "id": "gemini-robotics-er",
       "vendor": "google",
       "tiers": {
@@ -1497,7 +1364,7 @@
         "google"
       ]
     },
-    "gemini-robotics-er-2": {
+    "google/gemini-robotics-er-2": {
       "id": "gemini-robotics-er-2",
       "vendor": "google",
       "tiers": {
@@ -1522,7 +1389,7 @@
         ]
       }
     },
-    "gemini-robotics-er-2-streaming": {
+    "google/gemini-robotics-er-2-streaming": {
       "id": "gemini-robotics-er-2-streaming",
       "vendor": "google",
       "tiers": {
@@ -1545,30 +1412,7 @@
         ]
       }
     },
-    "gemma4-31b": {
-      "id": "gemma4-31b",
-      "vendor": "regolo",
-      "tiers": {
-        "standard": {
-          "input": 0.44,
-          "output": 0.66,
-          "effective_from": "2026-11-09"
-        }
-      },
-      "sources": [
-        "regolo"
-      ],
-      "history": {
-        "standard": [
-          {
-            "input": 0.44,
-            "output": 2.31,
-            "effective_from": "2026-11-01"
-          }
-        ]
-      }
-    },
-    "genie-4": {
+    "google/genie-4": {
       "id": "genie-4",
       "vendor": "google",
       "tiers": {
@@ -1582,352 +1426,343 @@
         "google"
       ]
     },
-    "glm-4-32b-0414-128k": {
-      "id": "glm-4-32b-0414-128k",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.1,
-          "output": 0.1,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "zai"
-      ]
-    },
-    "glm-4.5": {
-      "id": "glm-4.5",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.6,
-          "output": 2.2,
-          "cache_read": 0.11,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-4.5-air": {
-      "id": "glm-4.5-air",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.2,
-          "output": 1.1,
-          "cache_read": 0.03,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-4.5-airx": {
-      "id": "glm-4.5-airx",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 1.1,
-          "output": 4.5,
-          "cache_read": 0.22,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "zai"
-      ]
-    },
-    "glm-4.5-x": {
-      "id": "glm-4.5-x",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 2.2,
-          "output": 8.9,
-          "cache_read": 0.45,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "zai"
-      ]
-    },
-    "glm-4.5v": {
-      "id": "glm-4.5v",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.6,
-          "output": 1.8,
-          "cache_read": 0.11,
-          "effective_from": "2026-09-04"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-4.6": {
-      "id": "glm-4.6",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.6,
-          "output": 2.2,
-          "cache_read": 0.11,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-4.6v": {
-      "id": "glm-4.6v",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.3,
-          "output": 0.9,
-          "cache_read": 0.05,
-          "effective_from": "2026-09-04"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-4.6v-flashx": {
-      "id": "glm-4.6v-flashx",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.04,
-          "output": 0.4,
-          "cache_read": 0.004,
-          "effective_from": "2026-09-04"
-        }
-      },
-      "sources": [
-        "zai"
-      ]
-    },
-    "glm-4.7": {
-      "id": "glm-4.7",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.6,
-          "output": 2.2,
-          "cache_read": 0.11,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-4.7-flashx": {
-      "id": "glm-4.7-flashx",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.07,
-          "output": 0.4,
-          "cache_read": 0.01,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "zai"
-      ]
-    },
-    "glm-5": {
-      "id": "glm-5",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 1.0,
-          "output": 3.2,
-          "cache_read": 0.2,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-5-turbo": {
-      "id": "glm-5-turbo",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 1.2,
-          "output": 4.0,
-          "cache_read": 0.24,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-5.1": {
-      "id": "glm-5.1",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 1.4,
-          "output": 4.4,
-          "cache_read": 0.26,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-5.2": {
-      "id": "glm-5.2",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 1.4,
-          "output": 4.4,
-          "cache_read": 0.26,
-          "effective_from": "2026-08-18"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-5.3": {
-      "id": "glm-5.3",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 1.4,
-          "output": 4.4,
-          "cache_read": 0.26,
-          "effective_from": "2026-08-20"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-5.3-flash": {
-      "id": "glm-5.3-flash",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.15,
-          "output": 0.5,
-          "cache_read": 0.03,
-          "effective_from": "2026-09-10"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ],
-      "note": "50% promotional rate through 2026-09-09 24:00 UTC+8; RISES to 0.15/0.50 (cache 0.03) after",
-      "history": {
-        "standard": [
-          {
-            "input": 0.075,
-            "output": 0.25,
-            "cache_read": 0.015,
-            "effective_from": "2026-09-04"
-          }
-        ]
-      }
-    },
-    "glm-5.3-flashx": {
-      "id": "glm-5.3-flashx",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.37,
-          "output": 1.25,
-          "cache_read": 0.075,
-          "effective_from": "2026-09-26"
-        }
-      },
-      "sources": [
-        "openrouter",
-        "zai"
-      ]
-    },
-    "glm-5.3-flashx-legal": {
-      "id": "glm-5.3-flashx-legal",
-      "vendor": "zai",
-      "tiers": {
-        "standard": {
-          "input": 0.37,
-          "output": 1.25,
-          "cache_read": 0.075,
-          "effective_from": "2026-10-31"
-        }
-      },
-      "sources": [
-        "zai"
-      ]
-    },
-    "glm-ocr": {
-      "id": "glm-ocr",
-      "vendor": "zai",
+    "groq/meta-llama/llama-prompt-guard-2-22m": {
+      "id": "meta-llama/llama-prompt-guard-2-22m",
+      "vendor": "groq",
       "tiers": {
         "standard": {
           "input": 0.03,
           "output": 0.03,
-          "effective_from": "2026-09-04"
+          "effective_from": "2026-11-01"
         }
       },
       "sources": [
-        "zai"
+        "groq"
       ]
     },
-    "glm5.2": {
-      "id": "glm5.2",
-      "vendor": "regolo",
+    "groq/meta-llama/llama-prompt-guard-2-86m": {
+      "id": "meta-llama/llama-prompt-guard-2-86m",
+      "vendor": "groq",
       "tiers": {
         "standard": {
-          "input": 2.53,
-          "output": 7.59,
-          "effective_from": "2026-11-09"
+          "input": 0.04,
+          "output": 0.04,
+          "effective_from": "2026-11-01"
         }
       },
       "sources": [
-        "regolo"
+        "groq"
+      ]
+    },
+    "groq/openai/gpt-oss-120b": {
+      "id": "openai/gpt-oss-120b",
+      "vendor": "groq",
+      "tiers": {
+        "standard": {
+          "input": 0.15,
+          "output": 0.6,
+          "effective_from": "2026-11-01"
+        }
+      },
+      "sources": [
+        "groq"
+      ]
+    },
+    "groq/openai/gpt-oss-20b": {
+      "id": "openai/gpt-oss-20b",
+      "vendor": "groq",
+      "tiers": {
+        "standard": {
+          "input": 0.075,
+          "output": 0.3,
+          "effective_from": "2026-11-01"
+        }
+      },
+      "sources": [
+        "groq"
+      ]
+    },
+    "groq/openai/gpt-oss-safeguard-20b": {
+      "id": "openai/gpt-oss-safeguard-20b",
+      "vendor": "groq",
+      "tiers": {
+        "standard": {
+          "input": 0.075,
+          "output": 0.3,
+          "effective_from": "2026-11-01"
+        }
+      },
+      "sources": [
+        "groq"
+      ]
+    },
+    "groq/qwen/qwen3.8-27b": {
+      "id": "qwen/qwen3.8-27b",
+      "vendor": "groq",
+      "tiers": {
+        "standard": {
+          "input": 0.8,
+          "output": 4.0,
+          "effective_from": "2026-11-01"
+        }
+      },
+      "sources": [
+        "groq"
+      ]
+    },
+    "mistral/codestral-2508": {
+      "id": "codestral-2508",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.3,
+          "output": 0.9,
+          "effective_from": "2026-11-14"
+        }
+      },
+      "sources": [
+        "mistral"
+      ]
+    },
+    "mistral/ministral-14b-2512": {
+      "id": "ministral-14b-2512",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.2,
+          "output": 0.2,
+          "effective_from": "2026-11-14"
+        }
+      },
+      "sources": [
+        "mistral"
+      ]
+    },
+    "mistral/ministral-3b-2512": {
+      "id": "ministral-3b-2512",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.1,
+          "output": 0.1,
+          "effective_from": "2026-11-14"
+        }
+      },
+      "sources": [
+        "mistral"
+      ]
+    },
+    "mistral/ministral-8b-2512": {
+      "id": "ministral-8b-2512",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.15,
+          "output": 0.15,
+          "effective_from": "2026-11-14"
+        }
+      },
+      "sources": [
+        "mistral"
+      ]
+    },
+    "mistral/mistral-large-4": {
+      "id": "mistral-large-4",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.7,
+          "output": 2.1,
+          "cache_read": 0.07,
+          "effective_from": "2026-11-14"
+        }
+      },
+      "sources": [
+        "mistral"
+      ]
+    },
+    "mistral/mistral-small-2603": {
+      "id": "mistral-small-2603",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.15,
+          "output": 0.6,
+          "effective_from": "2026-11-14"
+        }
+      },
+      "sources": [
+        "mistral"
+      ]
+    },
+    "mistral/voxtral-small-2507": {
+      "id": "voxtral-small-2507",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.1,
+          "output": 0.4,
+          "effective_from": "2026-11-14"
+        }
+      },
+      "sources": [
+        "mistral"
+      ]
+    },
+    "moonshot/kimi-k2.6": {
+      "id": "kimi-k2.6",
+      "vendor": "moonshot",
+      "tiers": {
+        "standard": {
+          "input": 0.95,
+          "output": 4.0,
+          "cache_read": 0.16,
+          "effective_from": "2026-10-19"
+        }
+      },
+      "sources": [
+        "moonshot",
+        "openrouter"
+      ]
+    },
+    "moonshot/kimi-k2.7-code": {
+      "id": "kimi-k2.7-code",
+      "vendor": "moonshot",
+      "tiers": {
+        "standard": {
+          "input": 0.95,
+          "output": 4.0,
+          "cache_read": 0.19,
+          "effective_from": "2026-10-19"
+        }
+      },
+      "sources": [
+        "moonshot",
+        "openrouter"
+      ]
+    },
+    "moonshot/kimi-k2.7-code-highspeed": {
+      "id": "kimi-k2.7-code-highspeed",
+      "vendor": "moonshot",
+      "tiers": {
+        "standard": {
+          "input": 1.9,
+          "output": 8.0,
+          "cache_read": 0.38,
+          "effective_from": "2026-10-19"
+        }
+      },
+      "sources": [
+        "moonshot"
+      ]
+    },
+    "moonshot/kimi-k3": {
+      "id": "kimi-k3",
+      "vendor": "moonshot",
+      "tiers": {
+        "standard": {
+          "input": 3.0,
+          "output": 15.0,
+          "cache_read": 0.3,
+          "cache_write": 3.0,
+          "effective_from": "2026-10-19"
+        }
+      },
+      "sources": [
+        "moonshot",
+        "openrouter"
       ],
       "history": {
         "standard": [
           {
-            "input": 2.2,
-            "output": 5.72,
-            "effective_from": "2026-11-01"
+            "input": 3.0,
+            "output": 15.0,
+            "cache_read": 0.3,
+            "effective_from": "2026-08-18"
           }
         ]
       }
     },
-    "gpt-3.5-turbo": {
+    "moonshot/kimi-k3.1-pro": {
+      "id": "kimi-k3.1-pro",
+      "vendor": "moonshot",
+      "tiers": {
+        "standard": {
+          "input": 2.0,
+          "output": 10.0,
+          "cache_read": 0.2,
+          "cache_write": 2.0,
+          "effective_from": "2026-10-31"
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "moonshot",
+        "openrouter"
+      ]
+    },
+    "moonshot/kimi-k3.1-pro-highspeed": {
+      "id": "kimi-k3.1-pro-highspeed",
+      "vendor": "moonshot",
+      "tiers": {
+        "standard": {
+          "input": 4.0,
+          "output": 20.0,
+          "cache_read": 0.2,
+          "cache_write": 4.0,
+          "effective_from": "2026-10-31"
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "moonshot"
+      ]
+    },
+    "openai/babbage-002": {
+      "id": "babbage-002",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 0.4,
+          "output": 0.4,
+          "effective_from": "2026-08-01"
+        }
+      },
+      "sources": [
+        "openai"
+      ]
+    },
+    "openai/chatgpt-image-latest": {
+      "id": "chatgpt-image-latest",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 8.0,
+          "output": 32.0,
+          "cache_read": 2.0,
+          "effective_from": "2026-09-09"
+        }
+      },
+      "sources": [
+        "openai"
+      ],
+      "note": "Image-modality rate, as published. The same model also bills text at $5.00/1M in ($1.25 cached) and $10.00/1M out."
+    },
+    "openai/davinci-002": {
+      "id": "davinci-002",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 2.0,
+          "output": 2.0,
+          "effective_from": "2026-08-01"
+        }
+      },
+      "sources": [
+        "openai"
+      ]
+    },
+    "openai/gpt-3.5-turbo": {
       "id": "gpt-3.5-turbo",
       "vendor": "openai",
       "tiers": {
@@ -1941,7 +1776,7 @@
         "openai"
       ]
     },
-    "gpt-3.5-turbo-0125": {
+    "openai/gpt-3.5-turbo-0125": {
       "id": "gpt-3.5-turbo-0125",
       "vendor": "openai",
       "tiers": {
@@ -1955,7 +1790,7 @@
         "openai"
       ]
     },
-    "gpt-3.5-turbo-1106": {
+    "openai/gpt-3.5-turbo-1106": {
       "id": "gpt-3.5-turbo-1106",
       "vendor": "openai",
       "tiers": {
@@ -1969,7 +1804,7 @@
         "openai"
       ]
     },
-    "gpt-3.5-turbo-instruct": {
+    "openai/gpt-3.5-turbo-instruct": {
       "id": "gpt-3.5-turbo-instruct",
       "vendor": "openai",
       "tiers": {
@@ -1983,7 +1818,7 @@
         "openai"
       ]
     },
-    "gpt-4-0613": {
+    "openai/gpt-4-0613": {
       "id": "gpt-4-0613",
       "vendor": "openai",
       "tiers": {
@@ -1997,7 +1832,7 @@
         "openai"
       ]
     },
-    "gpt-4-turbo-2024-04-09": {
+    "openai/gpt-4-turbo-2024-04-09": {
       "id": "gpt-4-turbo-2024-04-09",
       "vendor": "openai",
       "tiers": {
@@ -2011,7 +1846,7 @@
         "openai"
       ]
     },
-    "gpt-4.1": {
+    "openai/gpt-4.1": {
       "id": "gpt-4.1",
       "vendor": "openai",
       "tiers": {
@@ -2033,7 +1868,7 @@
         "openai"
       ]
     },
-    "gpt-4.1-mini": {
+    "openai/gpt-4.1-mini": {
       "id": "gpt-4.1-mini",
       "vendor": "openai",
       "tiers": {
@@ -2055,7 +1890,7 @@
         "openai"
       ]
     },
-    "gpt-4.1-nano": {
+    "openai/gpt-4.1-nano": {
       "id": "gpt-4.1-nano",
       "vendor": "openai",
       "tiers": {
@@ -2071,7 +1906,7 @@
         "openai"
       ]
     },
-    "gpt-4o": {
+    "openai/gpt-4o": {
       "id": "gpt-4o",
       "vendor": "openai",
       "tiers": {
@@ -2093,7 +1928,7 @@
         "openai"
       ]
     },
-    "gpt-4o-2024-05-13": {
+    "openai/gpt-4o-2024-05-13": {
       "id": "gpt-4o-2024-05-13",
       "vendor": "openai",
       "tiers": {
@@ -2107,7 +1942,7 @@
         "openai"
       ]
     },
-    "gpt-4o-mini": {
+    "openai/gpt-4o-mini": {
       "id": "gpt-4o-mini",
       "vendor": "openai",
       "tiers": {
@@ -2129,7 +1964,7 @@
         "openai"
       ]
     },
-    "gpt-5": {
+    "openai/gpt-5": {
       "id": "gpt-5",
       "vendor": "openai",
       "tiers": {
@@ -2151,7 +1986,7 @@
         "openai"
       ]
     },
-    "gpt-5-mini": {
+    "openai/gpt-5-mini": {
       "id": "gpt-5-mini",
       "vendor": "openai",
       "tiers": {
@@ -2173,7 +2008,7 @@
         "openai"
       ]
     },
-    "gpt-5-nano": {
+    "openai/gpt-5-nano": {
       "id": "gpt-5-nano",
       "vendor": "openai",
       "tiers": {
@@ -2189,7 +2024,7 @@
         "openai"
       ]
     },
-    "gpt-5-pro": {
+    "openai/gpt-5-pro": {
       "id": "gpt-5-pro",
       "vendor": "openai",
       "tiers": {
@@ -2204,7 +2039,7 @@
         "openai"
       ]
     },
-    "gpt-5.1": {
+    "openai/gpt-5.1": {
       "id": "gpt-5.1",
       "vendor": "openai",
       "tiers": {
@@ -2226,7 +2061,7 @@
         "openai"
       ]
     },
-    "gpt-5.2": {
+    "openai/gpt-5.2": {
       "id": "gpt-5.2",
       "vendor": "openai",
       "tiers": {
@@ -2248,7 +2083,7 @@
         "openai"
       ]
     },
-    "gpt-5.2-pro": {
+    "openai/gpt-5.2-pro": {
       "id": "gpt-5.2-pro",
       "vendor": "openai",
       "tiers": {
@@ -2263,7 +2098,7 @@
         "openai"
       ]
     },
-    "gpt-5.4": {
+    "openai/gpt-5.4": {
       "id": "gpt-5.4",
       "vendor": "openai",
       "tiers": {
@@ -2303,7 +2138,7 @@
         ]
       }
     },
-    "gpt-5.4-mini": {
+    "openai/gpt-5.4-mini": {
       "id": "gpt-5.4-mini",
       "vendor": "openai",
       "tiers": {
@@ -2325,7 +2160,7 @@
         "openai"
       ]
     },
-    "gpt-5.4-nano": {
+    "openai/gpt-5.4-nano": {
       "id": "gpt-5.4-nano",
       "vendor": "openai",
       "tiers": {
@@ -2341,7 +2176,7 @@
         "openai"
       ]
     },
-    "gpt-5.4-pro": {
+    "openai/gpt-5.4-pro": {
       "id": "gpt-5.4-pro",
       "vendor": "openai",
       "tiers": {
@@ -2371,7 +2206,7 @@
         ]
       }
     },
-    "gpt-5.5": {
+    "openai/gpt-5.5": {
       "id": "gpt-5.5",
       "vendor": "openai",
       "tiers": {
@@ -2411,7 +2246,7 @@
         ]
       }
     },
-    "gpt-5.5-pro": {
+    "openai/gpt-5.5-pro": {
       "id": "gpt-5.5-pro",
       "vendor": "openai",
       "tiers": {
@@ -2441,7 +2276,7 @@
         ]
       }
     },
-    "gpt-5.6-luna": {
+    "openai/gpt-5.6-luna": {
       "id": "gpt-5.6-luna",
       "vendor": "openai",
       "tiers": {
@@ -2504,7 +2339,7 @@
         ]
       }
     },
-    "gpt-5.6-sol": {
+    "openai/gpt-5.6-sol": {
       "id": "gpt-5.6-sol",
       "vendor": "openai",
       "tiers": {
@@ -2574,7 +2409,7 @@
         ]
       }
     },
-    "gpt-5.6-terra": {
+    "openai/gpt-5.6-terra": {
       "id": "gpt-5.6-terra",
       "vendor": "openai",
       "tiers": {
@@ -2637,7 +2472,7 @@
         ]
       }
     },
-    "gpt-6-astra": {
+    "openai/gpt-6-astra": {
       "id": "gpt-6-astra",
       "vendor": "openai",
       "tiers": {
@@ -2716,7 +2551,7 @@
         ]
       }
     },
-    "gpt-6-luna": {
+    "openai/gpt-6-luna": {
       "id": "gpt-6-luna",
       "vendor": "openai",
       "tiers": {
@@ -2779,7 +2614,7 @@
         ]
       }
     },
-    "gpt-6-sol": {
+    "openai/gpt-6-sol": {
       "id": "gpt-6-sol",
       "vendor": "openai",
       "tiers": {
@@ -2842,7 +2677,7 @@
         ]
       }
     },
-    "gpt-6.1-sol": {
+    "openai/gpt-6.1-sol": {
       "id": "gpt-6.1-sol",
       "vendor": "openai",
       "tiers": {
@@ -2921,7 +2756,7 @@
         ]
       }
     },
-    "gpt-6.1-terra": {
+    "openai/gpt-6.1-terra": {
       "id": "gpt-6.1-terra",
       "vendor": "openai",
       "tiers": {
@@ -2977,7 +2812,7 @@
         ]
       }
     },
-    "gpt-6.2-astra": {
+    "openai/gpt-6.2-astra": {
       "id": "gpt-6.2-astra",
       "vendor": "openai",
       "tiers": {
@@ -3049,7 +2884,7 @@
       ],
       "note": "Model page (2026-11-22): $8/$40, cache read 0.40, write 10.00; long-context band 2x input-and-cache, 1.5x output past 272K input."
     },
-    "gpt-6.2-sol": {
+    "openai/gpt-6.2-sol": {
       "id": "gpt-6.2-sol",
       "vendor": "openai",
       "tiers": {
@@ -3121,7 +2956,7 @@
       ],
       "note": "Model page (2026-11-22): $2/$10, cache read 0.10, write 2.50; past 272K input the whole request rebills at 2x input-and-cache and 1.5x output. Seeded from https://developers.openai.com/api/docs/models/gpt-6.2-sol, which the openai source does not parse - the pricing page it reads does not list the 6.2 line yet."
     },
-    "gpt-image-1": {
+    "openai/gpt-image-1": {
       "id": "gpt-image-1",
       "vendor": "openai",
       "tiers": {
@@ -3138,7 +2973,7 @@
       ],
       "note": "Image-modality rate, as published. Text input on the same model is $5.00/1M ($1.25 cached); it emits no text output."
     },
-    "gpt-image-1-mini": {
+    "openai/gpt-image-1-mini": {
       "id": "gpt-image-1-mini",
       "vendor": "openai",
       "tiers": {
@@ -3155,7 +2990,7 @@
       ],
       "note": "Image-modality rate, as published. Text input on the same model is $2.00/1M ($0.20 cached); it emits no text output."
     },
-    "gpt-image-1.5": {
+    "openai/gpt-image-1.5": {
       "id": "gpt-image-1.5",
       "vendor": "openai",
       "tiers": {
@@ -3171,7 +3006,7 @@
       ],
       "note": "Image-modality rate, as published. The same model also bills text at $5.00/1M in ($1.25 cached) and $10.00/1M out."
     },
-    "gpt-image-2": {
+    "openai/gpt-image-2": {
       "id": "gpt-image-2",
       "vendor": "openai",
       "tiers": {
@@ -3187,7 +3022,7 @@
       ],
       "note": "Image-modality rate, as published. Text input on the same model is $5.00/1M ($1.25 cached); it emits no text output."
     },
-    "gpt-image-2.5-flare": {
+    "openai/gpt-image-2.5-flare": {
       "id": "gpt-image-2.5-flare",
       "vendor": "openai",
       "tiers": {
@@ -3203,7 +3038,7 @@
       ],
       "note": "Image-modality rate, as published. Text input on the same model is $5.00/1M ($1.25 cached); it emits no text output."
     },
-    "gpt-image-2.5-sunburst": {
+    "openai/gpt-image-2.5-sunburst": {
       "id": "gpt-image-2.5-sunburst",
       "vendor": "openai",
       "tiers": {
@@ -3219,7 +3054,7 @@
       ],
       "note": "Image-modality rate, as published. Text input on the same model is $5.00/1M ($1.25 cached); it emits no text output."
     },
-    "gpt-image-2.6-flare": {
+    "openai/gpt-image-2.6-flare": {
       "id": "gpt-image-2.6-flare",
       "vendor": "openai",
       "tiers": {
@@ -3234,7 +3069,7 @@
         "openai"
       ]
     },
-    "gpt-image-2.6-sunburst": {
+    "openai/gpt-image-2.6-sunburst": {
       "id": "gpt-image-2.6-sunburst",
       "vendor": "openai",
       "tiers": {
@@ -3249,7 +3084,227 @@
         "openai"
       ]
     },
-    "gpt-oss-120b": {
+    "openai/o1": {
+      "id": "o1",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 15.0,
+          "output": 60.0,
+          "cache_read": 7.5,
+          "effective_from": "2026-08-01"
+        }
+      },
+      "sources": [
+        "openai"
+      ]
+    },
+    "openai/o1-pro": {
+      "id": "o1-pro",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 150.0,
+          "output": 600.0,
+          "effective_from": "2026-08-01"
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "openai"
+      ]
+    },
+    "openai/o3": {
+      "id": "o3",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 2.0,
+          "output": 8.0,
+          "cache_read": 0.5,
+          "effective_from": "2026-08-01"
+        },
+        "fast": {
+          "input": 3.5,
+          "output": 14.0,
+          "cache_read": 0.875,
+          "effective_from": "2026-11-23"
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "openai"
+      ]
+    },
+    "openai/o3-mini": {
+      "id": "o3-mini",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 1.1,
+          "output": 4.4,
+          "cache_read": 0.55,
+          "effective_from": "2026-08-01"
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "openai"
+      ]
+    },
+    "openai/o3-pro": {
+      "id": "o3-pro",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 20.0,
+          "output": 80.0,
+          "effective_from": "2026-08-01"
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "openai"
+      ]
+    },
+    "openai/o4-mini": {
+      "id": "o4-mini",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 1.1,
+          "output": 4.4,
+          "cache_read": 0.275,
+          "effective_from": "2026-08-01"
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "openai"
+      ]
+    },
+    "regolo/apertus-70b": {
+      "id": "apertus-70b",
+      "vendor": "regolo",
+      "tiers": {
+        "standard": {
+          "input": 1.1,
+          "output": 3.74,
+          "effective_from": "2026-11-09"
+        }
+      },
+      "sources": [
+        "regolo"
+      ],
+      "history": {
+        "standard": [
+          {
+            "input": 0.44,
+            "output": 2.31,
+            "effective_from": "2026-11-01"
+          }
+        ]
+      }
+    },
+    "regolo/brick-complexity-pro": {
+      "id": "brick-complexity-pro",
+      "vendor": "regolo",
+      "tiers": {
+        "standard": {
+          "input": 0.11,
+          "output": 0.44,
+          "effective_from": "2026-11-01"
+        }
+      },
+      "sources": [
+        "regolo"
+      ]
+    },
+    "regolo/brick-v1-beta": {
+      "id": "brick-v1-beta",
+      "vendor": "regolo",
+      "tiers": {
+        "standard": {
+          "input": 0.11,
+          "output": 0.22,
+          "effective_from": "2026-11-09"
+        }
+      },
+      "sources": [
+        "regolo"
+      ],
+      "history": {
+        "standard": [
+          {
+            "input": 0.0,
+            "output": 0.0,
+            "effective_from": "2026-11-01"
+          }
+        ]
+      }
+    },
+    "regolo/deepseek-v4.1-flash": {
+      "id": "deepseek-v4.1-flash",
+      "vendor": "regolo",
+      "tiers": {
+        "standard": {
+          "input": 0.495,
+          "output": 1.98,
+          "effective_from": "2026-11-21"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "regolo"
+      ]
+    },
+    "regolo/gemma4-31b": {
+      "id": "gemma4-31b",
+      "vendor": "regolo",
+      "tiers": {
+        "standard": {
+          "input": 0.44,
+          "output": 0.66,
+          "effective_from": "2026-11-09"
+        }
+      },
+      "sources": [
+        "regolo"
+      ],
+      "history": {
+        "standard": [
+          {
+            "input": 0.44,
+            "output": 2.31,
+            "effective_from": "2026-11-01"
+          }
+        ]
+      }
+    },
+    "regolo/glm5.2": {
+      "id": "glm5.2",
+      "vendor": "regolo",
+      "tiers": {
+        "standard": {
+          "input": 2.53,
+          "output": 7.59,
+          "effective_from": "2026-11-09"
+        }
+      },
+      "sources": [
+        "regolo"
+      ],
+      "history": {
+        "standard": [
+          {
+            "input": 2.2,
+            "output": 5.72,
+            "effective_from": "2026-11-01"
+          }
+        ]
+      }
+    },
+    "regolo/gpt-oss-120b": {
       "id": "gpt-oss-120b",
       "vendor": "regolo",
       "tiers": {
@@ -3273,7 +3328,7 @@
         ]
       }
     },
-    "gpt-oss-20b": {
+    "regolo/gpt-oss-20b": {
       "id": "gpt-oss-20b",
       "vendor": "regolo",
       "tiers": {
@@ -3297,215 +3352,7 @@
         ]
       }
     },
-    "kimi-k2.6": {
-      "id": "kimi-k2.6",
-      "vendor": "moonshot",
-      "tiers": {
-        "standard": {
-          "input": 0.95,
-          "output": 4.0,
-          "cache_read": 0.16,
-          "effective_from": "2026-10-19"
-        }
-      },
-      "sources": [
-        "moonshot",
-        "openrouter"
-      ]
-    },
-    "kimi-k2.7-code": {
-      "id": "kimi-k2.7-code",
-      "vendor": "moonshot",
-      "tiers": {
-        "standard": {
-          "input": 0.95,
-          "output": 4.0,
-          "cache_read": 0.19,
-          "effective_from": "2026-10-19"
-        }
-      },
-      "sources": [
-        "moonshot",
-        "openrouter"
-      ]
-    },
-    "kimi-k2.7-code-highspeed": {
-      "id": "kimi-k2.7-code-highspeed",
-      "vendor": "moonshot",
-      "tiers": {
-        "standard": {
-          "input": 1.9,
-          "output": 8.0,
-          "cache_read": 0.38,
-          "effective_from": "2026-10-19"
-        }
-      },
-      "sources": [
-        "moonshot"
-      ]
-    },
-    "kimi-k3": {
-      "id": "kimi-k3",
-      "vendor": "moonshot",
-      "tiers": {
-        "standard": {
-          "input": 3.0,
-          "output": 15.0,
-          "cache_read": 0.3,
-          "cache_write": 3.0,
-          "effective_from": "2026-10-19"
-        }
-      },
-      "sources": [
-        "moonshot",
-        "openrouter"
-      ],
-      "history": {
-        "standard": [
-          {
-            "input": 3.0,
-            "output": 15.0,
-            "cache_read": 0.3,
-            "effective_from": "2026-08-18"
-          }
-        ]
-      }
-    },
-    "kimi-k3.1-pro": {
-      "id": "kimi-k3.1-pro",
-      "vendor": "moonshot",
-      "tiers": {
-        "standard": {
-          "input": 2.0,
-          "output": 10.0,
-          "cache_read": 0.2,
-          "cache_write": 2.0,
-          "effective_from": "2026-10-31"
-        }
-      },
-      "sources": [
-        "llm-prices.com",
-        "moonshot",
-        "openrouter"
-      ]
-    },
-    "kimi-k3.1-pro-highspeed": {
-      "id": "kimi-k3.1-pro-highspeed",
-      "vendor": "moonshot",
-      "tiers": {
-        "standard": {
-          "input": 4.0,
-          "output": 20.0,
-          "cache_read": 0.2,
-          "cache_write": 4.0,
-          "effective_from": "2026-10-31"
-        }
-      },
-      "sources": [
-        "llm-prices.com",
-        "moonshot"
-      ]
-    },
-    "meta-llama/llama-prompt-guard-2-22m": {
-      "id": "meta-llama/llama-prompt-guard-2-22m",
-      "vendor": "groq",
-      "tiers": {
-        "standard": {
-          "input": 0.03,
-          "output": 0.03,
-          "effective_from": "2026-11-01"
-        }
-      },
-      "sources": [
-        "groq"
-      ]
-    },
-    "meta-llama/llama-prompt-guard-2-86m": {
-      "id": "meta-llama/llama-prompt-guard-2-86m",
-      "vendor": "groq",
-      "tiers": {
-        "standard": {
-          "input": 0.04,
-          "output": 0.04,
-          "effective_from": "2026-11-01"
-        }
-      },
-      "sources": [
-        "groq"
-      ]
-    },
-    "ministral-14b-2512": {
-      "id": "ministral-14b-2512",
-      "vendor": "mistral",
-      "tiers": {
-        "standard": {
-          "input": 0.2,
-          "output": 0.2,
-          "effective_from": "2026-11-14"
-        }
-      },
-      "sources": [
-        "mistral"
-      ]
-    },
-    "ministral-3b-2512": {
-      "id": "ministral-3b-2512",
-      "vendor": "mistral",
-      "tiers": {
-        "standard": {
-          "input": 0.1,
-          "output": 0.1,
-          "effective_from": "2026-11-14"
-        }
-      },
-      "sources": [
-        "mistral"
-      ]
-    },
-    "ministral-8b-2512": {
-      "id": "ministral-8b-2512",
-      "vendor": "mistral",
-      "tiers": {
-        "standard": {
-          "input": 0.15,
-          "output": 0.15,
-          "effective_from": "2026-11-14"
-        }
-      },
-      "sources": [
-        "mistral"
-      ]
-    },
-    "mistral-large-4": {
-      "id": "mistral-large-4",
-      "vendor": "mistral",
-      "tiers": {
-        "standard": {
-          "input": 0.7,
-          "output": 2.1,
-          "cache_read": 0.07,
-          "effective_from": "2026-11-14"
-        }
-      },
-      "sources": [
-        "mistral"
-      ]
-    },
-    "mistral-small-2603": {
-      "id": "mistral-small-2603",
-      "vendor": "mistral",
-      "tiers": {
-        "standard": {
-          "input": 0.15,
-          "output": 0.6,
-          "effective_from": "2026-11-14"
-        }
-      },
-      "sources": [
-        "mistral"
-      ]
-    },
-    "mistral-small-4-119b": {
+    "regolo/mistral-small-4-119b": {
       "id": "mistral-small-4-119b",
       "vendor": "regolo",
       "tiers": {
@@ -3528,162 +3375,7 @@
         ]
       }
     },
-    "o1": {
-      "id": "o1",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 15.0,
-          "output": 60.0,
-          "cache_read": 7.5,
-          "effective_from": "2026-08-01"
-        }
-      },
-      "sources": [
-        "openai"
-      ]
-    },
-    "o1-pro": {
-      "id": "o1-pro",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 150.0,
-          "output": 600.0,
-          "effective_from": "2026-08-01"
-        }
-      },
-      "sources": [
-        "llm-prices.com",
-        "openai"
-      ]
-    },
-    "o3": {
-      "id": "o3",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 2.0,
-          "output": 8.0,
-          "cache_read": 0.5,
-          "effective_from": "2026-08-01"
-        },
-        "fast": {
-          "input": 3.5,
-          "output": 14.0,
-          "cache_read": 0.875,
-          "effective_from": "2026-11-23"
-        }
-      },
-      "sources": [
-        "llm-prices.com",
-        "openai"
-      ]
-    },
-    "o3-mini": {
-      "id": "o3-mini",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 1.1,
-          "output": 4.4,
-          "cache_read": 0.55,
-          "effective_from": "2026-08-01"
-        }
-      },
-      "sources": [
-        "llm-prices.com",
-        "openai"
-      ]
-    },
-    "o3-pro": {
-      "id": "o3-pro",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 20.0,
-          "output": 80.0,
-          "effective_from": "2026-08-01"
-        }
-      },
-      "sources": [
-        "llm-prices.com",
-        "openai"
-      ]
-    },
-    "o4-mini": {
-      "id": "o4-mini",
-      "vendor": "openai",
-      "tiers": {
-        "standard": {
-          "input": 1.1,
-          "output": 4.4,
-          "cache_read": 0.275,
-          "effective_from": "2026-08-01"
-        }
-      },
-      "sources": [
-        "llm-prices.com",
-        "openai"
-      ]
-    },
-    "openai/gpt-oss-120b": {
-      "id": "openai/gpt-oss-120b",
-      "vendor": "groq",
-      "tiers": {
-        "standard": {
-          "input": 0.15,
-          "output": 0.6,
-          "effective_from": "2026-11-01"
-        }
-      },
-      "sources": [
-        "groq"
-      ]
-    },
-    "openai/gpt-oss-20b": {
-      "id": "openai/gpt-oss-20b",
-      "vendor": "groq",
-      "tiers": {
-        "standard": {
-          "input": 0.075,
-          "output": 0.3,
-          "effective_from": "2026-11-01"
-        }
-      },
-      "sources": [
-        "groq"
-      ]
-    },
-    "openai/gpt-oss-safeguard-20b": {
-      "id": "openai/gpt-oss-safeguard-20b",
-      "vendor": "groq",
-      "tiers": {
-        "standard": {
-          "input": 0.075,
-          "output": 0.3,
-          "effective_from": "2026-11-01"
-        }
-      },
-      "sources": [
-        "groq"
-      ]
-    },
-    "qwen/qwen3.8-27b": {
-      "id": "qwen/qwen3.8-27b",
-      "vendor": "groq",
-      "tiers": {
-        "standard": {
-          "input": 0.8,
-          "output": 4.0,
-          "effective_from": "2026-11-01"
-        }
-      },
-      "sources": [
-        "groq"
-      ]
-    },
-    "qwen3.5-122b": {
+    "regolo/qwen3.5-122b": {
       "id": "qwen3.5-122b",
       "vendor": "regolo",
       "tiers": {
@@ -3706,7 +3398,7 @@
         ]
       }
     },
-    "qwen3.5-9b": {
+    "regolo/qwen3.5-9b": {
       "id": "qwen3.5-9b",
       "vendor": "regolo",
       "tiers": {
@@ -3730,7 +3422,7 @@
         ]
       }
     },
-    "qwen3.8-27b": {
+    "regolo/qwen3.8-27b": {
       "id": "qwen3.8-27b",
       "vendor": "regolo",
       "tiers": {
@@ -3754,18 +3446,326 @@
         ]
       }
     },
-    "voxtral-small-2507": {
-      "id": "voxtral-small-2507",
-      "vendor": "mistral",
+    "zai/glm-4-32b-0414-128k": {
+      "id": "glm-4-32b-0414-128k",
+      "vendor": "zai",
       "tiers": {
         "standard": {
           "input": 0.1,
-          "output": 0.4,
-          "effective_from": "2026-11-14"
+          "output": 0.1,
+          "effective_from": "2026-08-18"
         }
       },
       "sources": [
-        "mistral"
+        "zai"
+      ]
+    },
+    "zai/glm-4.5": {
+      "id": "glm-4.5",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.6,
+          "output": 2.2,
+          "cache_read": 0.11,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-4.5-air": {
+      "id": "glm-4.5-air",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.2,
+          "output": 1.1,
+          "cache_read": 0.03,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-4.5-airx": {
+      "id": "glm-4.5-airx",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 1.1,
+          "output": 4.5,
+          "cache_read": 0.22,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "zai"
+      ]
+    },
+    "zai/glm-4.5-x": {
+      "id": "glm-4.5-x",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 2.2,
+          "output": 8.9,
+          "cache_read": 0.45,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "zai"
+      ]
+    },
+    "zai/glm-4.5v": {
+      "id": "glm-4.5v",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.6,
+          "output": 1.8,
+          "cache_read": 0.11,
+          "effective_from": "2026-09-04"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-4.6": {
+      "id": "glm-4.6",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.6,
+          "output": 2.2,
+          "cache_read": 0.11,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-4.6v": {
+      "id": "glm-4.6v",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.3,
+          "output": 0.9,
+          "cache_read": 0.05,
+          "effective_from": "2026-09-04"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-4.6v-flashx": {
+      "id": "glm-4.6v-flashx",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.04,
+          "output": 0.4,
+          "cache_read": 0.004,
+          "effective_from": "2026-09-04"
+        }
+      },
+      "sources": [
+        "zai"
+      ]
+    },
+    "zai/glm-4.7": {
+      "id": "glm-4.7",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.6,
+          "output": 2.2,
+          "cache_read": 0.11,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-4.7-flashx": {
+      "id": "glm-4.7-flashx",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.07,
+          "output": 0.4,
+          "cache_read": 0.01,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "zai"
+      ]
+    },
+    "zai/glm-5": {
+      "id": "glm-5",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 1.0,
+          "output": 3.2,
+          "cache_read": 0.2,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-5-turbo": {
+      "id": "glm-5-turbo",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 1.2,
+          "output": 4.0,
+          "cache_read": 0.24,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-5.1": {
+      "id": "glm-5.1",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 1.4,
+          "output": 4.4,
+          "cache_read": 0.26,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-5.2": {
+      "id": "glm-5.2",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 1.4,
+          "output": 4.4,
+          "cache_read": 0.26,
+          "effective_from": "2026-08-18"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-5.3": {
+      "id": "glm-5.3",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 1.4,
+          "output": 4.4,
+          "cache_read": 0.26,
+          "effective_from": "2026-08-20"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-5.3-flash": {
+      "id": "glm-5.3-flash",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.15,
+          "output": 0.5,
+          "cache_read": 0.03,
+          "effective_from": "2026-09-10"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ],
+      "note": "50% promotional rate through 2026-09-09 24:00 UTC+8; RISES to 0.15/0.50 (cache 0.03) after",
+      "history": {
+        "standard": [
+          {
+            "input": 0.075,
+            "output": 0.25,
+            "cache_read": 0.015,
+            "effective_from": "2026-09-04"
+          }
+        ]
+      }
+    },
+    "zai/glm-5.3-flashx": {
+      "id": "glm-5.3-flashx",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.37,
+          "output": 1.25,
+          "cache_read": 0.075,
+          "effective_from": "2026-09-26"
+        }
+      },
+      "sources": [
+        "openrouter",
+        "zai"
+      ]
+    },
+    "zai/glm-5.3-flashx-legal": {
+      "id": "glm-5.3-flashx-legal",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.37,
+          "output": 1.25,
+          "cache_read": 0.075,
+          "effective_from": "2026-10-31"
+        }
+      },
+      "sources": [
+        "zai"
+      ]
+    },
+    "zai/glm-ocr": {
+      "id": "glm-ocr",
+      "vendor": "zai",
+      "tiers": {
+        "standard": {
+          "input": 0.03,
+          "output": 0.03,
+          "effective_from": "2026-09-04"
+        }
+      },
+      "sources": [
+        "zai"
       ]
     }
   },

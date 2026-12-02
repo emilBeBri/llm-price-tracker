@@ -55,6 +55,11 @@ user has supplied — the agent NEVER writes into raw/.
   cliffs recorded with first-observed dating; worth 37% of a real bill, and
   still inert downstream because no adapter copies `long_context`
 
+## book identity & keys
+- [[vendor-qualified-book-keys]] — one wire id can carry two vendors' rows;
+  `<vendor>/<id>` keys, ambiguity answered with None, and the legacy-key
+  resolution that keeps a refresh from duplicating a row
+
 ## consumers & the delivery seam
 - [[consumers-bind-the-package-not-the-json]] — both apps import `load_book`
   and read our objects, so new fields are inert and removals break; the real

@@ -22,7 +22,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from .book import DATA_PATH, get_entry, load_book, save_book
+from .book import DATA_PATH, get_entry, load_book, model_key, save_book
 from .compare import (
     Agreement,
     Drift,
@@ -667,7 +667,12 @@ def _resolve_model_id(model_id: str, book: PriceBook) -> str:
     if entry.standard is None:
         console.print(f'[red]Model has no standard price tier:[/] {entry.id}')
         raise typer.Exit(EXIT_DRIFT)
-    return entry.id
+    # The row's own key, not its id: keys are `<vendor>/<id>` now, and
+    # callers index `book.models` with whatever this returns.
+    for key, candidate in book.models.items():
+        if candidate is entry:
+            return key
+    return model_key(entry.vendor, entry.id)
 
 
 @app.command()

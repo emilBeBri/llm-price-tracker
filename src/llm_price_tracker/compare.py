@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 
+from .book import model_key
 from .models import (
     STANDARD,
     ModelEntry,
@@ -274,7 +275,15 @@ def apply_deltas(
             continue
         if d.new is None:
             continue
-        existing = models.get(d.model_id)
+        vendor = _vendor_of(d)
+        key = model_key(vendor, d.model_id)
+        # A row already in the book under an OLDER spelling of its key keeps
+        # that key. Re-keying it here would mint a duplicate row and orphan the
+        # original, splitting its rate history across two entries — the one
+        # outcome this module exists to prevent.
+        held_key, existing = _row_key(models, d.model_id, vendor)
+        if held_key is not None:
+            key = held_key
         tiers = dict(existing.tiers) if existing else {}
         history = (
             {k: list(v) for k, v in existing.history.items()} if existing else {}
@@ -286,9 +295,9 @@ def apply_deltas(
         else:
             stamp = outgoing.effective_from if outgoing is not None else updated_at
         tiers[STANDARD] = d.new.model_copy(update={'effective_from': stamp})
-        models[d.model_id] = ModelEntry(
+        models[key] = ModelEntry(
             id=d.model_id,
-            vendor=_vendor_of(d),
+            vendor=vendor,
             tiers=tiers,
             context_window=existing.context_window if existing else None,
             sources=d.verdict.corroborated_by if d.verdict else [],
@@ -333,6 +342,36 @@ def apply_usage_prices(
     return book.model_copy(update={'updated_at': updated_at, 'usage_prices': cards})
 
 
+def _row_key(
+    models: dict[str, ModelEntry], model_id: str, vendor: str | None = None
+) -> tuple[str | None, ModelEntry | None]:
+    """The stored key and row for a model id, whichever shape the key has.
+
+    Keys are `<vendor>/<id>` now, but a book written before that change still
+    holds bare ids, and a row living under one spelling must be UPDATED rather
+    than duplicated under the other. `vendor` narrows the search to one host:
+    two vendors can publish the same id, and this helper is asked about one of
+    them at a time.
+    """
+    entry = models.get(model_id)
+    if entry is not None and (vendor is None or entry.vendor == vendor):
+        return model_id, entry
+    same = [(k, e) for k, e in models.items() if e.id == model_id]
+    if vendor is None:
+        return same[0] if len(same) == 1 else (None, None)
+    exact = [(k, e) for k, e in same if e.vendor == vendor]
+    if exact:
+        return exact[0]
+    # 'unknown' is a placeholder, not a host: a row that never established who
+    # publishes it is promoted in place rather than duplicated beside itself.
+    # Any OTHER vendor mismatch is two hosts selling the same model, and the
+    # second one gets its own row — that is the whole point of the qualified
+    # key, and quietly flipping the first row's vendor would be the old bug.
+    if len(same) == 1 and same[0][1].vendor == 'unknown':
+        return same[0]
+    return None, None
+
+
 def apply_tier_prices(
     book: PriceBook, results: list[SourceResult], updated_at: str
 ) -> PriceBook:
@@ -355,7 +394,7 @@ def apply_tier_prices(
         # tables parse perfectly. The parsed tier rows are their own evidence.
         for tier, rows in (result.tier_prices or {}).items():
             for model_id, price in rows.items():
-                entry = models.get(model_id)
+                key, entry = _row_key(models, model_id)
                 if entry is None:
                     continue
                 tiers = dict(entry.tiers)
@@ -366,7 +405,7 @@ def apply_tier_prices(
                 if old is not None:
                     history.setdefault(tier, []).append(_plain(old))
                 tiers[tier] = price.model_copy(update={'effective_from': updated_at})
-                models[model_id] = entry.model_copy(
+                models[key] = entry.model_copy(
                     update={'tiers': tiers, 'history': history}
                 )
                 changed = True

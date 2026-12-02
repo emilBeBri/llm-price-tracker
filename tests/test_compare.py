@@ -108,11 +108,17 @@ def test_vendor_seen_model_is_corroborated_even_alone():
     assert [is_corroborated(d) for d in deltas] == [True]
 
 
-def _book(model_id: str, price: Price) -> PriceBook:
+def _book(model_id: str, price: Price, vendor: str = 'openai') -> PriceBook:
+    """A one-row book.
+
+    The vendor has to match the source the test reconciles against: book keys
+    are `<vendor>/<id>` now, and a row and a delta from different hosts are
+    genuinely two rows rather than one row changing hands.
+    """
     return PriceBook(
         updated_at='2026-01-01',
         models={
-            model_id: ModelEntry(id=model_id, vendor='openai', tiers={STANDARD: price})
+            model_id: ModelEntry(id=model_id, vendor=vendor, tiers={STANDARD: price})
         },
     )
 
@@ -162,8 +168,10 @@ def test_apply_writes_new_and_changed_only():
     after = apply_deltas(book, diff_book(book, verdicts), updated_at='2026-02-02')
     assert after.updated_at == '2026-02-02'
     assert after.models['old'].tiers[STANDARD].input == 9.0
-    assert after.models['fresh'].vendor == 'openai'
-    assert after.models['fresh'].sources == ['openai']
+    # A NEW row is keyed `<vendor>/<id>`: the id alone no longer identifies a
+    # price, since two hosts may publish the same one.
+    assert after.models['openai/fresh'].vendor == 'openai'
+    assert after.models['openai/fresh'].sources == ['openai']
 
 
 def test_two_aggregators_agreeing_still_do_not_corroborate():
@@ -268,7 +276,7 @@ def test_a_new_model_is_stamped_but_gets_no_history():
     verdicts = reconcile([_res('openai', {'fresh': Price(input=3.0, output=4.0)})])
     after = apply_deltas(book, diff_book(book, verdicts), updated_at='2026-02-02')
 
-    entry = after.models['fresh']
+    entry = after.models['openai/fresh']
     assert entry.tiers[STANDARD].effective_from == '2026-02-02'
     assert entry.history == {}
 
@@ -312,7 +320,7 @@ def test_an_announcement_alone_is_not_a_price_change():
     """The rate in force did not move, so this must not alert: a watched model
     exiting 1 every day for six weeks because Google dated its promo is how you
     learn to dismiss the one that matters. It is still a fact worth writing."""
-    book = _book('m', Price(input=2.0, output=10.0, effective_from='2026-10-16'))
+    book = _book('m', Price(input=2.0, output=10.0, effective_from='2026-10-16'), vendor='google')
     verdicts = reconcile(
         [_res('google', {'m': Price(input=2.0, output=10.0, scheduled=[ANNEX])})]
     )
@@ -329,7 +337,7 @@ def test_an_announcement_alone_is_not_a_price_change():
 
 
 def test_the_same_page_parsed_twice_is_not_drift():
-    book = _book('m', Price(input=2.0, output=10.0, scheduled=[ANNEX]))
+    book = _book('m', Price(input=2.0, output=10.0, scheduled=[ANNEX]), vendor='google')
     verdicts = reconcile(
         [_res('google', {'m': Price(input=2.0, output=10.0, scheduled=[ANNEX])})]
     )
@@ -344,6 +352,7 @@ def test_an_announced_rate_arriving_becomes_the_rate_in_force():
     book = _book(
         'm',
         Price(input=2.0, output=10.0, effective_from='2026-10-16', scheduled=[ANNEX]),
+        vendor='google',
     )
     # price_at was ALREADY right for a dated query: the announced row is dated,
     # so the date comparison picks it. This pass is the `at=None` half.
@@ -377,7 +386,7 @@ def test_a_cache_rate_the_vendor_stopped_publishing_is_changed():
     And it must classify as CHANGED, not ANNOUNCED — the delta that carries an
     announcement must not smuggle a rate change in under a `no alert` label.
     """
-    book = _book('tts', Price(input=0.5, output=9.0, cache_read=0.125))
+    book = _book('tts', Price(input=0.5, output=9.0, cache_read=0.125), vendor='google')
     verdicts = reconcile([_res('google', {'tts': Price(input=0.5, output=9.0)})])
     deltas = diff_book(book, verdicts)
     assert deltas[0].drift is Drift.CHANGED
@@ -396,7 +405,7 @@ def test_a_band_appearing_on_an_unchanged_rate_is_changed_and_archived():
         input=0.1, output=0.5, cache_read=0.01, cache_write=0.125,
         effective_from='2026-10-16',
     )
-    book = _book('haiku', base)
+    book = _book('haiku', base, vendor='anthropic')
     banded = base.model_copy(
         update={
             'long_context_above': 100_000,
@@ -426,7 +435,7 @@ def test_a_band_first_observed_today_leaves_its_predecessor_bandless():
         input=0.1, output=0.5, cache_read=0.01, cache_write=0.125,
         effective_from='2026-10-16',
     )
-    book = _book('haiku', base)
+    book = _book('haiku', base, vendor='anthropic')
     banded = base.model_copy(
         update={
             'long_context_above': 100_000,
@@ -450,7 +459,7 @@ def test_a_band_only_edit_moves_the_threshold_without_touching_the_rates():
     current = Price(
         input=0.1, output=0.5, long_context_above=100_000, long_context=band
     )
-    book = _book('haiku', current)
+    book = _book('haiku', current, vendor='anthropic')
     moved = current.model_copy(update={'long_context_above': 200_000})
     verdicts = reconcile([_res('anthropic', {'haiku': moved})])
     deltas = diff_book(book, verdicts)
@@ -465,7 +474,7 @@ def test_a_withdrawn_band_is_changed_and_the_surcharge_disappears():
         input=0.1, output=0.5,
         long_context_above=100_000, long_context=Price(input=0.5, output=2.5),
     )
-    book = _book('haiku', current)
+    book = _book('haiku', current, vendor='anthropic')
     verdicts = reconcile([_res('anthropic', {'haiku': Price(input=0.1, output=0.5)})])
     deltas = diff_book(book, verdicts)
     assert deltas[0].drift is Drift.CHANGED
@@ -482,6 +491,7 @@ def test_a_retracted_announcement_does_not_survive_a_refresh():
     book = _book(
         'm',
         Price(input=2.0, output=10.0, effective_from='2026-10-16', scheduled=[ANNEX]),
+        vendor='google',
     )
     verdicts = reconcile([_res('google', {'m': Price(input=2.0, output=10.0)})])
     entry = apply_deltas(
@@ -490,3 +500,26 @@ def test_a_retracted_announcement_does_not_survive_a_refresh():
 
     assert entry.tiers[STANDARD].scheduled is None
     assert [p.input for p in entry.rate_history()] == [2.0]
+
+
+def test_a_second_vendor_gets_its_own_row_instead_of_taking_the_first():
+    """The refresh half of the collision: Inco must not inherit Regolo's row.
+
+    An id-only merge found the existing row, rewrote its `vendor`, and the first
+    host's rate was gone. With qualified keys the incoming vendor is a different
+    row and the incumbent keeps both its key and its price.
+    """
+    book = _book(
+        'deepseek-v4.1-flash', Price(input=0.495, output=1.98), vendor='regolo'
+    )
+    verdicts = reconcile(
+        [_res('inco', {'deepseek-v4.1-flash': Price(input=0.30, output=1.20)})]
+    )
+    after = apply_deltas(
+        book, diff_book(book, verdicts), updated_at='2026-12-02'
+    )
+
+    assert after.models['deepseek-v4.1-flash'].vendor == 'regolo'
+    assert after.models['deepseek-v4.1-flash'].standard.input == 0.495
+    assert after.models['inco/deepseek-v4.1-flash'].vendor == 'inco'
+    assert after.models['inco/deepseek-v4.1-flash'].standard.input == 0.30
