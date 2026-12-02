@@ -386,6 +386,14 @@ DEEPSEEK_HTML_WEEKDAYS = DEEPSEEK_HTML.replace(
     '10:00 UTC, Monday through Friday (all other hours',
 )
 
+# The footnote as of September 2026: the weekday restriction plus a carve-out
+# the book cannot represent ('excluding Chinese public holidays'). Only that
+# clause is dropped; the days underneath stay Mon-Fri.
+DEEPSEEK_HTML_HOLIDAY = DEEPSEEK_HTML.replace(
+    '<p>(1) Off-peak rates are half of the peak rates. Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC (all other hours are off-peak).</p>',
+    '<p>(1) Off-peak rates are half of the peak rates. Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding Chinese public holidays. All other hours are off-peak, including weekends and Chinese public holidays in full.</p>',
+)
+
 # The pre-activation table: one row per metric, no period marker. Must keep
 # parsing — a source that dies when the vendor REVERTS a policy is as bad as
 # one that dies when the policy changes.
@@ -468,6 +476,58 @@ def test_deepseek_an_unreadable_day_qualifier_drops_the_peak_variant():
     flash = DeepSeekSource().parse(html)['deepseek-v4-flash']
     assert flash.peak is None and flash.peak_windows is None
     assert (flash.input, flash.output) == (0.22, 0.66)  # scalar rate survives
+
+
+def test_deepseek_holiday_clause_keeps_the_weekday_restriction():
+    """The clause that made the 2026-09-26 refresh drop peak from two rows."""
+    prices = DeepSeekSource().parse(DEEPSEEK_HTML_HOLIDAY)
+    flash, pro = prices['deepseek-v4-flash'], prices['deepseek-v4-pro']
+    assert [w.days for w in flash.peak_windows] == [[1, 2, 3, 4, 5]] * 2
+    assert (flash.peak.input, flash.peak.output) == (0.44, 1.32)
+    assert (pro.peak.input, pro.peak.output, pro.peak.cache_read) == (
+        1.32,
+        3.96,
+        0.044,
+    )
+
+
+@pytest.mark.parametrize('word', ['excluding', 'except'])
+def test_deepseek_holiday_clause_accepts_both_phrasings(word):
+    html = DEEPSEEK_HTML_WEEKDAYS.replace(
+        'Monday through Friday (all other hours',
+        f'Monday through Friday, {word} Chinese public holidays (all other hours',
+    )
+    flash = DeepSeekSource().parse(html)['deepseek-v4-flash']
+    assert [w.days for w in flash.peak_windows] == [[1, 2, 3, 4, 5]] * 2
+
+
+def test_deepseek_holiday_clause_still_prices_weekends_off_peak():
+    flash = DeepSeekSource().parse(DEEPSEEK_HTML_HOLIDAY)['deepseek-v4-flash']
+    friday = datetime(2026, 9, 4, 7, 0, tzinfo=UTC)
+    saturday = datetime(2026, 9, 5, 7, 0, tzinfo=UTC)
+    assert flash.for_time(friday).input == 0.44
+    assert flash.for_time(saturday).input == 0.22
+
+
+@pytest.mark.parametrize(
+    'clause',
+    [
+        'except weekends',
+        'excluding weekends',
+        'except Wednesday',
+        'except weekends, excluding Chinese public holidays',
+    ],
+)
+def test_deepseek_unknown_exclusion_cannot_widen_the_window(clause):
+    """`_weekdays` reads 'weekend' as a SUBSTRING and unions days 6-7 onto
+    Mon-Fri, so an unrecognised exclusion must drop the window, not broaden
+    it — see `_peak_windows`."""
+    html = DEEPSEEK_HTML.replace(
+        '10:00 UTC (all other hours',
+        f'10:00 UTC, Monday through Friday, {clause} (all other hours',
+    )
+    flash = DeepSeekSource().parse(html)['deepseek-v4-flash']
+    assert flash.peak is None and flash.peak_windows is None
 
 
 @pytest.mark.parametrize(

@@ -977,6 +977,12 @@ class DeepSeekSource(Source):
         consumer already handles. It is also loud — the peak variant
         disappearing surfaces as a CHANGED delta for a human to read before
         `refresh --write` lands it.
+
+        The one recognisable exception is the vendor's Chinese-public-holiday
+        clause, trimmed here so the weekday restriction underneath survives.
+        The remaining text must still be all day vocabulary: `_weekdays`
+        reads 'weekend' as a substring and would otherwise turn 'except
+        weekends' into all seven days.
         """
         m = self._WINDOW_TEXT.search(text)
         if m is None:
@@ -984,8 +990,16 @@ class DeepSeekSource(Source):
         pairs = self._TIME_RANGE.findall(m.group(1))
         if not pairs:
             return None
+        qualifier = m.group(2)
+        holiday = _HOLIDAY_CLAUSE.search(qualifier)
+        if holiday is not None:
+            qualifier = qualifier[: holiday.start()].strip(' ,')
+            if not qualifier:
+                return None
+        if not _reads_as_days(qualifier):
+            return None
         try:
-            days = _weekdays(m.group(2))
+            days = _weekdays(qualifier)
         except ValueError:
             return None
         return [TimeWindow(start=s, end=e, days=days) for s, e in pairs]
@@ -1005,6 +1019,44 @@ _DAY_PREFIX = {
 }
 _EVERY_DAY = ('every day', 'all days', 'all week', 'daily', '7 days')
 _RANGE_WORDS = re.compile(r'\bthrough\b|\bthru\b|\bto\b|[\u2013\u2014]')
+
+# The day qualifier grew a carve-out the schema cannot express: 'Monday
+# through Friday, excluding Chinese public holidays'. Only that literal clause
+# is dropped, at this parser's boundary — `_weekdays` keeps its strictness.
+# The vocabulary check below is what makes the trim safe: `_weekdays` matches
+# 'weekend' as a SUBSTRING and unions days 6-7 onto what it already had, so
+# 'Monday through Friday, except weekends' would parse to all seven days if
+# it were allowed through.
+_HOLIDAY_CLAUSE = re.compile(
+    r',?\s*(?:excluding|except)\s+chinese public holidays\s*$', re.IGNORECASE
+)
+_DAY_VOCABULARY = frozenset(
+    [
+        'through', 'thru', 'to', 'and',
+        'weekday', 'weekdays', 'weekend', 'weekends',
+        *(word for phrase in _EVERY_DAY for word in phrase.split()),
+    ]
+)
+
+
+def _reads_as_days(text: str) -> bool:
+    """True when every token is part of the vocabulary `_weekdays` parses.
+
+    Derived from `_weekdays` itself: a token is a day name (first three
+    letters in `_DAY_PREFIX`), a range word, a weekday/weekend kind, or an
+    `_EVERY_DAY` word. Anything else is a restriction this parser has not
+    been taught, and the caller drops the window rather than guess at it.
+    """
+    for token in re.split(r'[\s,/\-]+', _RANGE_WORDS.sub(' ', text)):
+        token = token.strip('.').lower()
+        if not token:
+            continue
+        if token in _DAY_VOCABULARY:
+            continue
+        if len(token) >= 3 and token[:3] in _DAY_PREFIX:
+            continue
+        return False
+    return True
 
 
 def _day_number(word: str) -> int | None:

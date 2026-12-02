@@ -44,6 +44,16 @@ writing one would make today's lookups wrong. The vendor page may well keep
 publishing the V4-Pro card afterwards, so this one will NOT self-correct on a
 refresh. Re-check it by hand on 2026-09-14.
 
+2026-12-02 re-check: still unresolved. The pricing page publishes the
+V4-Pro-0813 card and says nothing about which model serves the id, so the row
+records the published card and its note now says so. What an individual call
+was billed at after 09-14 is not a fact this book can establish.
+
+2026-12-02: "no vendor page lists the id" is now too strong. Footnote (1) of
+the DeepSeek pricing page names both legacy ids as still accepted, served by
+DeepSeek-V4.1-Flash-1017 and billed at the Flash price. That is corroboration
+for the mirror, so the rows stay; both notes now cite the footnote instead.
+
 See [[rate-history-effective-from]] for the history mechanism this leans on,
 and [[alert-tiers-are-not-data-tiers]] for why an id change can also cost you
 the alert.
