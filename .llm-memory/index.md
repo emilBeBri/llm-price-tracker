@@ -15,14 +15,17 @@ user has supplied — the agent NEVER writes into raw/.
 - [[wrong-document-200]] — DeepSeek's trailing slash; a 200 serving another page
   entirely, and why `expect` cannot catch that shape
 - [[peak-windows-carry-a-weekday-restriction]] — DeepSeek's Mon-Fri qualifier
-  read past the zone; `TimeWindow.days`, and why an unreadable one drops the
-  window instead of defaulting to every day
+  read past the zone; `TimeWindow.days`, why an unreadable one drops the
+  window, and the 2026-12 holiday carve-out that dropped peak from two rows
 - [[retired-ids-that-still-bill]] — a retired id whose name still resolves and
   bills; mirror the row + keep history, why `alias_of` was rejected, and the
   re-mirror queue hiding in `check`'s unmentioned-rows counter
 - [[announced-rates-are-dated-facts]] — Promo cells carry a second, dated
   amount; `Price.scheduled`, the `announced` drift class that must not alert,
   promotion on arrival, and why a withdrawn announcement has to vanish
+- [[backfill-writer-is-now-a-verifier]] — the history migration became a
+  verifier: `--write` refuses a timeline git cannot reproduce, so a curated
+  correction cannot be re-derived away
 
 ## parsing vendor pages
 - [[usage-price-cards]] — vendor-ingested image modalities, hosted fees and

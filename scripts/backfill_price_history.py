@@ -3,24 +3,29 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Reconstruct `ModelEntry.history` for the price book from git.
+"""Verify the book's rate history against git, and serialise agreement only.
 
 Every rate this book has ever held is already recorded — as commits to
-`src/llm_price_tracker/data/prices.json`. Before rate history existed as a
-schema feature, that log WAS the history, and a consumer wanting the rate in
-force on some past date had to read diffs by hand. This script promotes that
-log into the book itself, once, so `get_price(..., at=<then>)` can answer.
+`src/llm_price_tracker/data/prices.json`. This script promotes that log into
+the book itself so `get_price(..., at=<then>)` can answer.
+
+What it will NOT do is reconstruct a timeline the book does not already carry.
+`--write` serialises the reconstruction only when every model's history and
+current `effective_from` match the commits; a legacy row still missing its
+timestamp, or a correction git cannot reproduce, makes it exit 2 and write
+nothing. Substantive reconstruction is dry-run output for a human to read,
+never a write. There is no --force: a timeline git cannot reproduce is a
+decision this script must not overwrite.
 
 Deliberately a script and not a CLI subcommand: the package is pure and
 offline by design (see `llm_price_tracker/__init__`), and shelling out to git
 belongs nowhere near the read path. Run it from the repo:
 
     ./scripts/backfill_price_history.py            # dry run, prints the plan
-    ./scripts/backfill_price_history.py --write    # rewrite the book
+    ./scripts/backfill_price_history.py --write    # only when nothing differs
 
-Idempotent — it recomputes from git every time rather than appending, so a
-second run over the same history is a no-op. Rows the current book no longer
-carries are not resurrected: a model dropped on purpose stays dropped.
+A model the book no longer carries is not resurrected: dropped on purpose
+stays dropped.
 
 DATE SEMANTICS: a stamped `effective_from` is the date this book FIRST
 OBSERVED that rate, i.e. the commit that introduced it. It is a lower bound on
@@ -97,6 +102,10 @@ def main(argv: list[str]) -> int:
     runs = observations()
 
     changed = 0
+    # Anything git cannot reproduce is a curated timeline. This list is
+    # collected before the single write at the end of main, so a conflict on
+    # any row aborts the whole run rather than serialising the rows that agreed.
+    conflicts: list[str] = []
     for model_id, row in book.get('models', {}).items():
         history: dict[str, list[dict]] = {}
         for tier, current in (row.get('tiers') or {}).items():
@@ -108,6 +117,10 @@ def main(argv: list[str]) -> int:
                 observed = [*observed, (today, current)]
             *older, (current_date, _) = observed
             if current.get('effective_from') != current_date:
+                conflicts.append(
+                    f'{model_id}[{tier}]: effective_from '
+                    f'{current.get("effective_from")!r} != git {current_date!r}'
+                )
                 current['effective_from'] = current_date
                 changed += 1
             for date, price in older:
@@ -115,13 +128,25 @@ def main(argv: list[str]) -> int:
                 history.setdefault(tier, []).append({**price, 'effective_from': date})
         if history:
             if row.get('history') != history:
+                conflicts.append(f'{model_id}: history differs from git')
                 changed += 1
             row['history'] = history
             n = sum(len(v) for v in history.values())
             print(f'  {model_id}: {n} superseded rate(s) '
                   f'+ current from {row["tiers"][next(iter(row["tiers"]))].get("effective_from")}')
         else:
+            if row.get('history'):
+                conflicts.append(f'{model_id}: git records no superseded rates')
             row.pop('history', None)
+
+    if conflicts:
+        print('\nCannot reproduce the book from git:', file=sys.stderr)
+        for conflict in conflicts:
+            print(f'  {conflict}', file=sys.stderr)
+        print("Nothing written. A timeline git does not record is a curated "
+              "correction; it is not this script's to overwrite.",
+              file=sys.stderr)
+        return 2
 
     if not write:
         print(f'\n{changed} field(s) would change. Nothing written; re-run with --write.')
