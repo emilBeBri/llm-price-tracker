@@ -1231,7 +1231,7 @@
         "llm-prices.com",
         "openrouter"
       ],
-      "note": "No rate was published anywhere readable before 2026-10-16; a pre-2026-10-16 call therefore has no recorded rate, and price_at() extrapolates this row for it."
+      "note": "No rate was published anywhere readable before 2026-10-16; a pre-2026-10-16 call therefore has no recorded rate, and price_at() extrapolates this row for it. Deprecated by Google: from 2026-12-15 this id routes to google/gemini-4-carbon, whose rates are identical from 2026-12-01 — so the scheduled $4/$20 is the successor's rate, not an independent price."
     },
     "google/gemini-4-carbon": {
       "id": "gemini-4-carbon",
