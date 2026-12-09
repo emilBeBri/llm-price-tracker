@@ -89,12 +89,24 @@ class Source(ABC):
     # Model-id fragments that must appear in a successful parse. These are
     # identifiers, not prices, so they change rarely — which makes them a clean
     # signal that the page structure drifted rather than that prices moved.
+    # A second document this parser needs — an id index, a catalogue. None
+    # when the page carries everything. Fetched with the same Accept header and
+    # handed to `parse` as its second argument, so parsing stays pure and no
+    # source stores state between runs.
+    companion_url: str | None = None
     expect: tuple[str, ...] = ()
     expect_usage: tuple[str, ...] = ()
 
     @abstractmethod
-    def parse(self, body: str) -> dict[str, Price]:
-        """Turn a fetched page into {vendor model id: Price}. Empty == drifted."""
+    def parse(
+        self, body: str, companion: str | None = None
+    ) -> dict[str, Price]:
+        """Turn a fetched page into {vendor model id: Price}. Empty == drifted.
+
+        `companion` is the `companion_url` document, or None for every source
+        that declares none. A parser that needs it must return {} rather than
+        guess identities when it is missing.
+        """
 
     def parse_usage_prices(self, body: str) -> dict[str, UsagePrice]:
         """Image modalities and service fees; absent on token-only sources."""
@@ -114,7 +126,31 @@ class Source(ABC):
             resp = client.get(self.url, headers={'Accept': self.accept})
             resp.raise_for_status()
             body = resp.text
-            prices = self.parse(body)
+            companion = None
+            if self.companion_url:
+                try:
+                    extra = client.get(
+                        self.companion_url, headers={'Accept': self.accept}
+                    )
+                    extra.raise_for_status()
+                    companion = extra.text
+                except Exception as e:  # noqa: BLE001 - same rule as the body
+                    # Without the companion this parser cannot name its rows,
+                    # and inventing ids from the page would be a second,
+                    # unreviewed identity source. Report the companion, not a
+                    # parse failure: the page was never parsed.
+                    return SourceResult(
+                        self.name,
+                        self.url,
+                        False,
+                        note=(
+                            f'companion document {self.companion_url} failed: '
+                            f'{type(e).__name__}: {e}'
+                        ),
+                        body=body,
+                        tokens_ok=False,
+                    )
+            prices = self.parse(body, companion)
             usage_prices = self.parse_usage_prices(body)
             tier_prices = self.parse_tiers(body)
         except Exception as e:  # noqa: BLE001 - one bad source must not kill a run

@@ -1208,7 +1208,7 @@ class _Stub(Source):
     def __init__(self, prices):
         self._prices = prices
 
-    def parse(self, body: str):
+    def parse(self, body: str, companion: str | None = None):
         return self._prices
 
 
@@ -1378,7 +1378,7 @@ class _FeeBroken(Source):
         self._ids = token_ids
         self._fee_present = fee_present
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         return {mid: Price(input=1.0, output=2.0) for mid in self._ids}
 
     def parse_usage_prices(self, body: str) -> dict:

@@ -211,7 +211,7 @@ class AzureImageSource(Source):
     url = 'https://azure.microsoft.com/en-us/pricing/details/azure-openai/'
     expect_usage = ('azure.image.gpt-image-2.5-sunburst.global',)
 
-    def parse(self, body: str) -> dict:
+    def parse(self, body: str, companion: str | None = None) -> dict:
         return {}
 
     def parse_usage_prices(self, body: str) -> dict[str, UsagePrice]:

@@ -52,7 +52,7 @@ class AnthropicSource(Source):
 
         return anthropic_usage_prices(body, self.url)
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         out: dict[str, Price] = {}
         future: dict[str, list[Price]] = {}
         # slug -> (last short-band token count, the surcharge row above it)
@@ -214,7 +214,7 @@ class OpenAISource(Source):
             return None
         return cells
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         lines = body.splitlines()
         out = self._parse_standard(lines, body)
         # Image ids ('gpt-image-*', 'chatgpt-image-latest') cannot collide with
@@ -699,7 +699,7 @@ class GoogleSource(Source):
                 return metric
         return None
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         out: dict[str, Price] = {}
         for model_id, section in _md_sections(body):
             # A band in one metric's cell and an announced date in another is a
@@ -889,7 +889,7 @@ class DeepSeekSource(Source):
     _MISS = '1M INPUT TOKENS (CACHE MISS)'
     _OUT = '1M OUTPUT TOKENS'
 
-    def parse(self, html: str) -> dict[str, Price]:
+    def parse(self, html: str, companion: str | None = None) -> dict[str, Price]:
         tree = HTMLParser(html)
         table = tree.css_first('table')
         if table is None:
@@ -1319,7 +1319,7 @@ class MoonshotSource(Source):
     _NAME = re.compile(r'children:`([^`]+)`')
 
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         out: dict[str, Price] = {}
         for block in self._TABLE.findall(body):
             m = self._COLUMNS.search(block)
@@ -1421,7 +1421,7 @@ class ZaiSource(Source):
     # for a dated introductory rate.
     _STRUCK = re.compile(r'~~.*?~~')
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         out: dict[str, Price] = {}
         for caption, rows in _pipe_tables(body):
             if not self._PER_MTOK.search(caption):
@@ -1488,6 +1488,11 @@ class MistralSource(Source):
 
     name = 'mistral'
     url = 'https://docs.mistral.ai/inference/pricing.md'
+    # The pricing tables name models by DISPLAY NAME and link to their docs page;
+    # the canonical API id lives here, one entry per model. Two requests, no
+    # per-model fetch: the id is the whole reason for the join, and a docs slug
+    # (`mistral-large-4-0`) is not an id anyone can call.
+    companion_url = 'https://docs.mistral.ai/llms/models/llms.txt'
     accept = 'text/markdown,text/plain,*/*'
     expect = ('mistral-large-4',)
 
@@ -1496,45 +1501,80 @@ class MistralSource(Source):
         'devstral-', 'mixtral-', 'open-mistral-', 'open-mixtral-',
         'open-codestral-', 'mathstral-', 'shieldstral-', 'timestral-',
     )
-    _RATE = re.compile(
-        r'^\s*(cached input|input|output)\s+\$\s*([0-9][0-9,]*(?:\.[0-9]+)?)'
-        r'\s*/\s*M\s+tokens?\b',
+    # A model cell is `[Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt)`.
+    _LINK = re.compile(r'\]\(/llms/models/([A-Za-z0-9.-]+)/llms\.txt\)')
+    # An index entry's API ids are backticked, after the link.
+    _INDEX_ID = re.compile(r'`([A-Za-z0-9._-]+)`')
+    # `$0.15 (0.1275€) /M Tokens` — the explicit unit is part of the contract.
+    # Cells without it (per-minute audio, per-1000-page OCR, a bare `$0.25`)
+    # are deliberately unreadable here rather than guessed.
+    _CELL_RATE = re.compile(
+        r'\$\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:\([^)]*\))?\s*/\s*M\s+Tokens?\b',
         re.IGNORECASE,
     )
 
-    def parse(self, body: str) -> dict[str, Price]:
+    @staticmethod
+    def _index_ids(companion: str) -> dict[str, str]:
+        """slug -> canonical API id, from the models index.
+
+        Entries without a backticked id (generic Magistral, Mistral 7B) are
+        skipped, and a later metadata-free entry must never erase an earlier
+        mapping — hence `setdefault` and not assignment.
+        """
+        ids: dict[str, str] = {}
+        for line in companion.splitlines():
+            link = MistralSource._LINK.search(line)
+            if link is None:
+                continue
+            found = MistralSource._INDEX_ID.findall(line[link.end() :])
+            if not found:
+                continue
+            ids.setdefault(link[1].strip().lower(), found[0].strip())
+        return ids
+
+    @classmethod
+    def _token_rate(cls, cell: str) -> float | None:
+        match = cls._CELL_RATE.search(cell)
+        return float(match[1].replace(',', '')) if match else None
+
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
+        # No index, no ids, no rows. Returning a map keyed on slugs would be the
+        # identity bug this join exists to prevent.
+        if not companion:
+            return {}
+        ids = self._index_ids(companion)
         out: dict[str, Price] = {}
         for _, rows in _pipe_tables(html.unescape(body)):
             if not rows:
                 continue
-            header = [cell.lower() for cell in rows[0]]
-            api_col = _column_index(header, 'api', 'name')
-            price_col = _column_index(header, 'price')
-            if api_col is None or price_col is None:
+            header = [cell.lower().strip() for cell in rows[0]]
+            if not {'model', 'input', 'output'}.issubset(header):
                 continue
+            model_col = header.index('model')
+            in_col = header.index('input')
+            out_col = header.index('output')
+            cached_col = header.index('cached input') if 'cached input' in header else None
             for row in rows[1:]:
-                if len(row) <= max(api_col, price_col):
+                if len(row) <= max(model_col, in_col, out_col):
                     continue
-                api_name = re.search(r'`([^`]+)`', row[api_col])
-                if api_name is None:
+                link = self._LINK.search(row[model_col])
+                if link is None:
                     continue
-                model_id = api_name[1].strip()
-                if not model_id.startswith(self._OWNED_PREFIXES):
+                model_id = ids.get(link[1].strip().lower())
+                if model_id is None or not model_id.startswith(self._OWNED_PREFIXES):
                     continue
-                rates: dict[str, float] = {}
-                for part in re.split(r'<br\s*/?>', row[price_col], flags=re.IGNORECASE):
-                    match = self._RATE.match(part)
-                    if match:
-                        rates[match[1].lower()] = float(match[2].replace(',', ''))
-                if 'input' not in rates or 'output' not in rates:
+                rate_in = self._token_rate(row[in_col])
+                rate_out = self._token_rate(row[out_col])
+                if rate_in is None or rate_out is None:
                     continue
+                cached = (
+                    self._token_rate(row[cached_col])
+                    if cached_col is not None and len(row) > cached_col
+                    else None
+                )
                 out.setdefault(
                     model_id,
-                    Price(
-                        input=rates['input'],
-                        output=rates['output'],
-                        cache_read=rates.get('cached input'),
-                    ),
+                    Price(input=rate_in, output=rate_out, cache_read=cached),
                 )
         return out
 
@@ -1586,7 +1626,7 @@ class GroqSource(Source):
     accept = 'text/html,*/*'
     expect = ('openai/gpt-oss-120b', 'openai/gpt-oss-20b')
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         tree = HTMLParser(body)
         out: dict[str, Price] = {}
         for tr in tree.css('tr'):
@@ -1642,7 +1682,7 @@ class RegoloSource(Source):
 
     _ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:/-]*')
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         tree = HTMLParser(body)
         out: dict[str, Price] = {}
         for row in tree.css('div'):

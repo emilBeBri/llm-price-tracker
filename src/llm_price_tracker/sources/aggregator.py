@@ -32,7 +32,7 @@ class LlmPricesSource(Source):
     accept = 'application/json,*/*'
     expect = ('gpt-5', 'claude', 'gemini')
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         rows = json.loads(body).get('prices', [])
         out: dict[str, Price] = {}
         for r in rows:
@@ -73,7 +73,7 @@ class OpenRouterSource(Source):
     accept = 'application/json,*/*'
     expect = ('gpt-5', 'claude', 'gemini')
 
-    def parse(self, body: str) -> dict[str, Price]:
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
         out: dict[str, Price] = {}
         for rec in json.loads(body).get('data', []):
             rid = str(rec.get('id') or '')
