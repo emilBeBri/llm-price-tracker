@@ -19,7 +19,9 @@ from llm_price_tracker.sources import (
 )
 from llm_price_tracker.sources.base import SourceResult
 
-OPENAI = """Image generation models
+OPENAI = """Images
+
+Speed
 
 Standard
 
@@ -39,7 +41,7 @@ Tools
 
 | Tool | Version | Price |
 | --- | --- | --- |
-| Web search | Web search (all models) | $10.00 / 1k calls + content tokens |
+| Web search | Web search (incl. images) | $10.00 / 1k calls + content tokens |
 | Web search | Web search preview (non-reasoning models) | $25.00 / 1k calls |
 """
 
@@ -56,11 +58,18 @@ def test_openai_preserves_modalities_and_search_units_from_the_page():
     assert changed[image.id].rates['output_image'].amount == 24
 
 
+# Both wordings are live history: the page stated the availability first and
+# now states the price directly ('On the Claude API, web search costs ...').
+@pytest.mark.parametrize(
+    'sentence',
+    [
+        'Web search is available on the Claude API for **$12 {currency}per 1,000 searches**, plus tokens.',
+        'On the Claude API, web search costs **$12 {currency}per 1,000 searches**, plus standard tokens.',
+    ],
+)
 @pytest.mark.parametrize('currency', ['', 'USD '])
-def test_anthropic_search_price_comes_from_the_published_sentence(currency):
-    cards = AnthropicSource().parse_usage_prices(
-        f'Web search is available on the Claude API for **$12 {currency}per 1,000 searches**, plus tokens.'
-    )
+def test_anthropic_search_price_comes_from_the_published_sentence(sentence, currency):
+    cards = AnthropicSource().parse_usage_prices(sentence.format(currency=currency))
     assert cards['anthropic.web_search'].rates['searches'].amount == 12
     assert AnthropicSource().parse_usage_prices('Web search is supported.') == {}
 
@@ -161,7 +170,7 @@ def test_azure_refuses_to_guess_when_regions_differ():
 
 
 def test_missing_fee_is_a_broken_source_even_with_valid_token_prices():
-    body = OPENAI.replace('Web search (all models)', 'Renamed service')
+    body = OPENAI.replace('Web search (incl. images)', 'Renamed service')
     client = SimpleNamespace(
         get=lambda *a, **k: SimpleNamespace(
             text=body,

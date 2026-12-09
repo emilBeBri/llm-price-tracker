@@ -192,7 +192,11 @@ class OpenAISource(Source):
     _SECTION = '### Standard pricing data'
     # 'gpt-5.5 (<272K context length)' -> 'gpt-5.5'
     _SUFFIX = re.compile(r'\s*\(.*?\)\s*$')
-    _IMAGE_SECTION = 'Image generation models'
+    # Renamed from 'Image generation models' on 2026-12-09: the section is now
+    # titled 'Images', with a Stream/Speed mode label and the Standard tab
+    # under it. The anchor is still a section title, then the tier tab, then the
+    # first table beneath — only the word changed.
+    _IMAGE_SECTION = 'Images'
     # The tier tabs rendered inside a section. 'Standard' is the one we record;
     # the rest exist to be refused.
     _TIER_LABELS = ('Standard', 'Batch', 'Flex', 'Fast', 'Priority')
@@ -428,7 +432,7 @@ class OpenAISource(Source):
         return out
 
     def _parse_image_models(self, lines: list[str]) -> dict[str, Price]:
-        """The 'Image generation models' section's Standard table.
+        """The 'Images' section's Standard table.
 
         Three things separate this table from the standard one, and each is its
         own way to record a confident wrong number:

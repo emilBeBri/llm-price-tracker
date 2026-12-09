@@ -2377,16 +2377,16 @@
       "vendor": "openai",
       "tiers": {
         "standard": {
-          "input": 4.0,
-          "output": 20.0,
-          "cache_read": 0.4,
-          "cache_write": 5.0,
-          "effective_from": "2026-11-09",
+          "input": 5.0,
+          "output": 30.0,
+          "cache_read": 0.5,
+          "cache_write": 6.25,
+          "effective_from": "2026-12-09",
           "long_context": {
-            "input": 8.0,
-            "output": 30.0,
-            "cache_read": 0.8,
-            "cache_write": 10.0
+            "input": 10.0,
+            "output": 45.0,
+            "cache_read": 1.0,
+            "cache_write": 12.5
           },
           "long_context_above": 272000
         },
@@ -2438,6 +2438,20 @@
             "cache_read": 0.4,
             "cache_write": 5.0,
             "effective_from": "2026-11-09"
+          },
+          {
+            "input": 4.0,
+            "output": 20.0,
+            "cache_read": 0.4,
+            "cache_write": 5.0,
+            "effective_from": "2026-11-09",
+            "long_context": {
+              "input": 8.0,
+              "output": 30.0,
+              "cache_read": 0.8,
+              "cache_write": 10.0
+            },
+            "long_context_above": 272000
           }
         ],
         "fast": [

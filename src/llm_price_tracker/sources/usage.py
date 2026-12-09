@@ -47,7 +47,12 @@ def _modality_rates(cell: str) -> dict[str, UnitPrice]:
 def openai_usage_prices(body: str, url: str) -> dict[str, UsagePrice]:
     source = OpenAISource()
     image_models = source._parse_image_models(body.splitlines())
-    image_section = body.partition(source._IMAGE_SECTION)[2]
+    # Anchored on the LINE, not the substring: 'Images' appears inside ordinary
+    # prose earlier on the page, and splitting there would silently drop the
+    # cards instead of failing.
+    image_section = re.split(
+        rf'(?m)^\s*{re.escape(source._IMAGE_SECTION)}\s*$', body, maxsplit=1
+    )[-1]
     standard = re.split(
         r'(?m)^\s*(?:Batch|Flex|Fast|Priority)\s*$', image_section, maxsplit=1
     )[0]
@@ -90,7 +95,11 @@ def openai_usage_prices(body: str, url: str) -> dict[str, UsagePrice]:
         )
     for _, rows in _pipe_tables(body):
         for row in rows[1:]:
-            if len(row) >= 3 and row[1].lower() == 'web search (all models)':
+            # The row label moved with the table: it now reads 'Web search
+            # (incl. images)'. The two 'preview' variants beside it are
+            # different products at $10 and $25, so match the non-preview one
+            # exactly rather than by substring.
+            if len(row) >= 3 and row[1].lower().startswith('web search (incl'):
                 rate = _service_rate(row[2], 'queries')
                 if rate is not None:
                     key = 'openai.web_search'
@@ -105,8 +114,11 @@ def openai_usage_prices(body: str, url: str) -> dict[str, UsagePrice]:
 
 
 def anthropic_usage_prices(body: str, url: str) -> dict[str, UsagePrice]:
+    # The page used to say 'Web search is available on the Claude API ...';
+    # it now states the price directly: 'On the Claude API, web search costs
+    # **$10 USD per 1,000 searches**'. Either sentence carries the rate.
     match = re.search(
-        r'Web search is available on the Claude API[^\n]+', body, re.IGNORECASE
+        r'Web search (?:is available|costs)[^\n]+', body, re.IGNORECASE
     )
     rate = _service_rate(match[0], 'queries') if match else None
     if rate is None:

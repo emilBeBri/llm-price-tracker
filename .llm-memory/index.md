@@ -26,6 +26,9 @@ user has supplied — the agent NEVER writes into raw/.
 - [[backfill-writer-is-now-a-verifier]] — the history migration became a
   verifier: `--write` refuses a timeline git cannot reproduce, so a curated
   correction cannot be re-derived away
+- [[a-usage-fee-failure-blinds-the-token-table]] — an `expect_usage` miss marks
+  the source broken and `reconcile` drops it entirely, so a vanished image fee
+  also hides 17 vendor token rows from the diff
 
 ## parsing vendor pages
 - [[usage-price-cards]] — vendor-ingested image modalities, hosted fees and
@@ -67,6 +70,7 @@ user has supplied — the agent NEVER writes into raw/.
 
 # orphans
 
+[[a-usage-fee-failure-blinds-the-token-table]]
 # project state
 
 [[AGENT-TODO]] — project todo MOC, managed by the todo_* tools.

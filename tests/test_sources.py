@@ -65,9 +65,11 @@ Cyber models
 | --- | --- | --- | --- | --- |
 | gpt-5.6-cyber | $12.50 | $1.25 | $15.625 | $75.00 |
 
-Image generation models
+Images
 
 Prices per 1M tokens.
+
+Speed
 
 Standard
 
@@ -209,7 +211,7 @@ def test_openai_image_section_does_not_grab_the_cyber_grouped_table():
 
 
 def test_openai_image_section_missing_leaves_the_text_lineup_intact():
-    text_only = OPENAI_MD.split('Image generation models')[0]
+    text_only = OPENAI_MD.split('Images')[0]
     prices = OpenAISource().parse(text_only)
     assert prices['gpt-5.6-luna'].input == 0.20
     assert not [m for m in prices if 'image' in m]
