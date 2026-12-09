@@ -206,10 +206,23 @@ def reconcile(results: list[SourceResult]) -> dict[str, Verdict]:
 
 
 def diff_book(book: PriceBook, verdicts: dict[str, Verdict]) -> list[BookDelta]:
-    """What would change if the verdicts were written into the book."""
+    """What would change if the verdicts were written into the book.
+
+    Rows are resolved through `_row_key`, not looked up by bare id. Book keys
+    have been `<vendor>/<id>` since 2026-12-02, and a flat `book.get(model_id)`
+    silently stopped matching every one of them: the diff reported the entire
+    book as unmentioned by any source while re-announcing every live row as
+    new. A blind checker is worse than a noisy one — it reports a clean bill of
+    health and a permanent rewrite at the same time, and neither is true.
+    """
     deltas: list[BookDelta] = []
+    matched: set[str] = set()
     for model_id, verdict in sorted(verdicts.items()):
-        entry = book.get(model_id)
+        # An aggregator-only sighting carries no host, so it may resolve only
+        # to an id that is unambiguous in the book.
+        held_key, entry = _row_key(book.models, model_id, _first_party(verdict))
+        if held_key is not None:
+            matched.add(held_key)
         old = entry.tiers.get(STANDARD) if entry else None
         new = verdict.best
         if old is None:
@@ -227,12 +240,12 @@ def diff_book(book: PriceBook, verdicts: dict[str, Verdict]) -> list[BookDelta]:
         else:
             deltas.append(BookDelta(model_id, Drift.SAME, old, new, verdict))
 
-    seen = set(verdicts)
-    for model_id, entry in sorted(book.models.items()):
-        if model_id not in seen:
-            deltas.append(
-                BookDelta(model_id, Drift.ABSENT, entry.tiers.get(STANDARD), None, None)
-            )
+    for key, entry in sorted(book.models.items()):
+        if key in matched:
+            continue
+        deltas.append(
+            BookDelta(key, Drift.ABSENT, entry.tiers.get(STANDARD), None, None)
+        )
     return deltas
 
 
@@ -480,9 +493,20 @@ def _rate_eq(x: float | None, y: float | None) -> bool:
     return abs(x - y) < EPSILON
 
 
-def _vendor_of(delta: BookDelta) -> str:
-    if delta.verdict:
-        for name in delta.verdict.values:
+def _first_party(verdict: Verdict | None) -> str | None:
+    """The vendor page that saw this model, or None when only feeds did.
+
+    Returning None rather than `'unknown'` is deliberate: this is used to
+    RESOLVE a stored row, and a placeholder host matches nothing. Which row a
+    bare aggregator sighting belongs to is a question for `_row_key`'s
+    unambiguous-id branch, not for a fake vendor name.
+    """
+    if verdict is not None:
+        for name in verdict.values:
             if name not in AGGREGATOR_SOURCES:
                 return name
-    return 'unknown'
+    return None
+
+
+def _vendor_of(delta: BookDelta) -> str:
+    return _first_party(delta.verdict) or 'unknown'

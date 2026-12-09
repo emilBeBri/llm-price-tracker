@@ -141,6 +141,46 @@ def test_unchanged_price_is_not_drift():
     assert delta.drift is Drift.SAME
 
 
+def test_qualified_row_is_compared_not_re_announced():
+    """Regression: the 2026-12-02 re-key to `<vendor>/<id>` left `diff_book`
+    looking rows up by bare id. Every qualified row then read as ABSENT and
+    every live one as NEW — a blind checker that is loud about the wrong thing.
+    """
+    p = Price(input=1.0, output=6.0)
+    book = PriceBook(
+        updated_at='2026-01-01',
+        models={'openai/m': ModelEntry(id='m', vendor='openai', tiers={STANDARD: p})},
+    )
+    (delta,) = diff_book(book, reconcile([_res('openai', {'m': p})]))
+    assert delta.drift is Drift.SAME
+
+
+def test_qualified_row_change_is_changed_not_new():
+    book = PriceBook(
+        updated_at='2026-01-01',
+        models={
+            'google/m': ModelEntry(
+                id='m', vendor='google', tiers={STANDARD: Price(input=1.0, output=6.0)}
+            )
+        },
+    )
+    verdicts = reconcile([_res('google', {'m': Price(input=0.5, output=3.0)})])
+    (delta,) = diff_book(book, verdicts)
+    assert delta.drift is Drift.CHANGED
+    assert delta.old.input == 1.0 and delta.new.input == 0.5
+
+
+def test_aggregator_only_sighting_resolves_a_single_qualified_row():
+    """No host on the sighting, one row on that id: it is still that row."""
+    p = Price(input=1.0, output=6.0)
+    book = PriceBook(
+        updated_at='2026-01-01',
+        models={'openai/m': ModelEntry(id='m', vendor='openai', tiers={STANDARD: p})},
+    )
+    (delta,) = diff_book(book, reconcile([_res('llm-prices.com', {'m': p})]))
+    assert delta.drift is Drift.SAME
+
+
 def test_model_no_source_mentioned_is_absent_and_never_deleted():
     """A drifted parser must not silently delete billing data."""
     book = _book('m', Price(input=1.0, output=6.0))
@@ -217,14 +257,14 @@ def test_vendor_peak_vs_aggregator_without_peak_is_agreement_not_conflict():
 def test_book_without_peak_vs_vendor_with_peak_is_changed():
     """The vendor added a peak policy. The book must learn about it even
     though the scalar (off-peak) rate did not move."""
-    book = _book('d', Price(input=0.22, output=0.22))
+    book = _book('d', Price(input=0.22, output=0.22), vendor='deepseek')
     verdicts = reconcile([_res('deepseek', {'d': _peak_price(0.22)})])
     (delta,) = diff_book(book, verdicts)
     assert delta.drift is Drift.CHANGED
 
 
 def test_window_move_is_changed_even_if_rates_are_identical():
-    book = _book('d', _peak_price(0.22))
+    book = _book('d', _peak_price(0.22), vendor='deepseek')
     verdicts = reconcile(
         [_res('deepseek', {'d': _peak_price(0.22, window='02:00-05:00')})]
     )
@@ -236,7 +276,7 @@ def test_a_weekday_restriction_appearing_is_changed():
     """The book diff compares whole TimeWindows, not a hand-listed tuple of
     their fields — otherwise DeepSeek's Monday-Friday qualifier would have
     stayed out of the book by simply never being looked at."""
-    book = _book('d', _peak_price(0.22))
+    book = _book('d', _peak_price(0.22), vendor='deepseek')
     restricted = _peak_price(0.22)
     restricted.peak_windows[0].days = [1, 2, 3, 4, 5]
     verdicts = reconcile([_res('deepseek', {'d': restricted})])
@@ -246,7 +286,7 @@ def test_a_weekday_restriction_appearing_is_changed():
 
 def test_identical_peak_policy_is_not_drift():
     p = _peak_price(0.22)
-    book = _book('d', p)
+    book = _book('d', p, vendor='deepseek')
     (delta,) = diff_book(book, reconcile([_res('deepseek', {'d': p})]))
     assert delta.drift is Drift.SAME
 

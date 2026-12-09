@@ -37,6 +37,21 @@ Anything reading `book.models` keys as model ids is now wrong: iterate `.values(
 and use `entry.id`. Two consumers in bebri-chat were exactly that, and both had
 silently degraded before being caught.
 
+## The read path is a second consumer, and it was the one missed
+
+`diff_book` resolved rows with a flat `book.get(model_id)` — a bare-key lookup
+against a book that no longer had a bare key in it. Nothing raised. Every one of
+the 171 book rows read as ABSENT ("no source mentioned") and every live row read
+as NEW, so `check` exited 2 for invented reasons while the real drift stayed
+invisible. The tell is arithmetic: the absent counter equalled the row count
+exactly, one for one.
+
+`_row_key` living in the write path is not evidence that the read path has it.
+Any code that resolves a model id against the book must go through `_row_key`,
+and an aggregator-only sighting carries no host — pass `None`, not the `unknown`
+placeholder, or the lookup matches nothing by construction.
+
 # sources
 
 conversation 2026-12-02 — adding Inco AI to bebri-chat exposed the collision — uid: 711d9cdcba3b
+conversation 2026-12-09 — the re-key blinded `check` for a week — uid: 23aa7fbb2809
