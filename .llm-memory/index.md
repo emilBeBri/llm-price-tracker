@@ -27,8 +27,11 @@ user has supplied — the agent NEVER writes into raw/.
   verifier: `--write` refuses a timeline git cannot reproduce, so a curated
   correction cannot be re-derived away
 - [[a-usage-fee-failure-blinds-the-token-table]] — an `expect_usage` miss marks
-  the source broken and `reconcile` drops it entirely, so a vanished image fee
-  also hides 17 vendor token rows from the diff
+  the source broken, and `reconcile` used to drop it entirely; `tokens_ok` now
+  gates the diff so a vanished image fee no longer hides 17 vendor token rows
+- [[a-source-may-need-a-second-document]] — Mistral's page links out for its API
+  ids; `companion_url` + `parse(body, companion)`, a failure that parses nothing,
+  and a slug→id map that never erases itself
 
 ## parsing vendor pages
 - [[usage-price-cards]] — vendor-ingested image modalities, hosted fees and
@@ -71,6 +74,7 @@ user has supplied — the agent NEVER writes into raw/.
 # orphans
 
 [[a-usage-fee-failure-blinds-the-token-table]]
+[[a-source-may-need-a-second-document]]
 # project state
 
 [[AGENT-TODO]] — project todo MOC, managed by the todo_* tools.
