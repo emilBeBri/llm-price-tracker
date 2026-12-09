@@ -42,6 +42,19 @@ class SourceResult:
     # aggregator parser keeps working untouched. Reconciled by (model, tier),
     # so a Fast-only change never appears as a Standard change.
     tier_prices: dict[str, dict[str, Price]] = field(default_factory=dict)
+    # Whether the TOKEN channel passed its own guards: `prices` is non-empty and,
+    # when `expect` is configured, at least one sentinel matched. Deliberately
+    # independent of `ok`, which ALSO covers the usage-price expectations — a
+    # source whose image fee vanished still publishes a perfectly good token
+    # table, and dropping it left 17 vendor rows (and a real price rise) out of
+    # the diff for a week.
+    #
+    # Required and keyword-only: a forgotten flag must fail at construction, not
+    # quietly produce another checker that sees nothing.
+    #
+    # `prices` may be non-empty while this is False. That payload is post-mortem
+    # evidence and must never reach the diff.
+    tokens_ok: bool = field(kw_only=True)
 
 
 def dollars(text: str) -> float | None:
@@ -106,8 +119,23 @@ class Source(ABC):
             tier_prices = self.parse_tiers(body)
         except Exception as e:  # noqa: BLE001 - one bad source must not kill a run
             return SourceResult(
-                self.name, self.url, False, note=f'{type(e).__name__}: {e}', body=body
+                self.name,
+                self.url,
+                False,
+                note=f'{type(e).__name__}: {e}',
+                body=body,
+                tokens_ok=False,
             )
+
+        # Token-channel validity is decided HERE, before either failure return.
+        # The usage-fee branch is reported first, so a result that failed BOTH
+        # guards carries the fee note while its token rows are garbage — reading
+        # the note to decide whether tokens are trustworthy would authorize
+        # exactly the rows this guard exists to refuse.
+        missing = [a for a in self.expect if not any(a in mid for mid in prices)]
+        tokens_ok = bool(prices) and not (
+            self.expect and len(missing) == len(self.expect)
+        )
 
         if not prices and not usage_prices:
             return SourceResult(
@@ -116,8 +144,8 @@ class Source(ABC):
                 False,
                 note='fetched, but parsed 0 models or usage prices — page structure changed',
                 body=body,
+                tokens_ok=tokens_ok,
             )
-        missing = [a for a in self.expect if not any(a in mid for mid in prices)]
         missing_usage = [
             key
             for key in self.expect_usage
@@ -133,6 +161,7 @@ class Source(ABC):
                 tier_prices=tier_prices,
                 note=f'expected usage prices absent: {", ".join(missing_usage)}',
                 body=body,
+                tokens_ok=tokens_ok,
             )
         if self.expect and len(missing) == len(self.expect):
             return SourceResult(
@@ -146,6 +175,7 @@ class Source(ABC):
                     f'— page structure changed'
                 ),
                 body=body,
+                tokens_ok=tokens_ok,
             )
         note = (
             f'expected id(s) absent (renamed?): {", ".join(missing)}'
@@ -161,4 +191,5 @@ class Source(ABC):
             tier_prices=tier_prices,
             note=note,
             body=body,
+            tokens_ok=tokens_ok,
         )

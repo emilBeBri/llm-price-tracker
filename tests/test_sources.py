@@ -5,6 +5,7 @@ parser in practice, so the test fails if someone "simplifies" the fix away.
 """
 
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import pytest
 
@@ -1343,10 +1344,12 @@ def test_save_snapshots_writes_by_content_type_and_prunes(tmp_path):
         (tmp_path / stale / 'x.md').write_text('old')
 
     results = [
-        SourceResult('openrouter', 'u', True, body='{"data": []}'),
-        SourceResult('deepseek', 'u', True, body='<table></table>'),
-        SourceResult('openai', 'u', True, body='| Model |'),
-        SourceResult('anthropic', 'u', False, body=None),  # request failed
+        SourceResult('openrouter', 'u', True, body='{"data": []}', tokens_ok=True),
+        SourceResult('deepseek', 'u', True, body='<table></table>', tokens_ok=True),
+        SourceResult('openai', 'u', True, body='| Model |', tokens_ok=True),
+        SourceResult(
+            'anthropic', 'u', False, body=None, tokens_ok=False
+        ),  # request failed
     ]
     day_dir = save_snapshots(results, root=tmp_path, keep_days=2)
 
@@ -1357,3 +1360,81 @@ def test_save_snapshots_writes_by_content_type_and_prunes(tmp_path):
     kept = sorted(d.name for d in tmp_path.iterdir())
     assert '2020-01-01' not in kept, 'oldest day pruned'
     assert len(kept) == 2
+
+
+# --------------------------------------------------------------------------- #
+# Channel independence: a source broken on a USAGE fee still publishes tokens.
+# --------------------------------------------------------------------------- #
+
+class _FeeBroken(Source):
+    """A first-party page whose token table parses while its fee vanished."""
+
+    name = 'acme'
+    url = 'https://acme.test/pricing'
+    expect = ('wanted-1',)
+    expect_usage = ('acme.web_search',)
+
+    def __init__(self, token_ids, fee_present=False):
+        self._ids = token_ids
+        self._fee_present = fee_present
+
+    def parse(self, body: str) -> dict[str, Price]:
+        return {mid: Price(input=1.0, output=2.0) for mid in self._ids}
+
+    def parse_usage_prices(self, body: str) -> dict:
+        return {'acme.web_search': object()} if self._fee_present else {}
+
+
+def _client(body: str = 'page'):
+    return SimpleNamespace(
+        get=lambda *a, **k: SimpleNamespace(text=body, raise_for_status=lambda: None)
+    )
+
+
+def test_a_missing_fee_does_not_disqualify_the_token_table():
+    """OpenAI's image fee vanishing hid 17 vendor rows for a week."""
+    from llm_price_tracker.compare import reconcile
+
+    result = _FeeBroken(['wanted-1']).fetch(_client())
+
+    assert result.ok is False, 'the fee is still a source failure'
+    assert result.tokens_ok is True
+    assert set(reconcile([result])) == {'wanted-1'}
+
+
+def test_a_rejected_token_parse_is_not_reconciled_even_with_a_missing_fee():
+    """Both guards fail. The fee note is what gets reported, so the token
+    verdict has to be computed independently — reading the note would let a
+    page-structure change through as if it were a price."""
+    from llm_price_tracker.compare import reconcile
+
+    result = _FeeBroken(['something-else']).fetch(_client())
+
+    assert result.ok is False
+    assert result.tokens_ok is False
+    assert result.prices, 'the rejected payload is kept as evidence'
+    assert reconcile([result]) == {}
+
+
+def test_a_rejected_token_parse_is_not_reconciled_when_the_fee_is_fine():
+    from llm_price_tracker.compare import reconcile
+
+    result = _FeeBroken(['something-else'], fee_present=True).fetch(_client())
+
+    assert result.ok is False
+    assert result.tokens_ok is False
+    assert reconcile([result]) == {}
+
+
+def test_a_usage_only_source_authorizes_no_token_prices():
+    """Azure publishes usage prices and zero token models — no `expect` on the
+    token channel, so a clean usage parse is a healthy source with no tokens."""
+
+    class _UsageOnly(_FeeBroken):
+        expect = ()
+
+    result = _UsageOnly([], fee_present=True).fetch(_client())
+
+    assert result.ok is True
+    assert result.tokens_ok is False
+

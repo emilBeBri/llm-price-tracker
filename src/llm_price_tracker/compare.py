@@ -185,7 +185,12 @@ def reconcile(results: list[SourceResult]) -> dict[str, Verdict]:
     """Group every source's output by exact model id and classify agreement."""
     by_model: dict[str, dict[str, Price]] = {}
     for res in results:
-        if not res.ok:
+        # Gate on the TOKEN channel, not overall source health: a missing image
+        # fee marks the source broken and must keep its exit-code weight, but it
+        # says nothing about a token table that parsed cleanly. `tokens_ok` is
+        # False for a parse that returned nothing or missed every sentinel, so
+        # a rejected payload still cannot reach the diff.
+        if not res.tokens_ok:
             continue
         for model_id, price in res.prices.items():
             by_model.setdefault(model_id, {})[res.source] = price

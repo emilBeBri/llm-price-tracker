@@ -288,9 +288,14 @@ def alert_book_path(tmp_path):
     return path
 
 
-def _fetched(prices_by_source, ok=True):
+def _fetched(prices_by_source, ok=True, tokens_ok=None):
+    # Token validity is expressible independently of overall health: a source
+    # broken on a usage fee still publishes a token table, and the CLI must
+    # report that table's drift while exiting on the broken source.
+    if tokens_ok is None:
+        tokens_ok = ok
     return [
-        SourceResult(name, f'https://{name}/', ok, prices)
+        SourceResult(name, f'https://{name}/', ok, prices, tokens_ok=tokens_ok)
         for name, prices in prices_by_source.items()
     ]
 
@@ -327,6 +332,25 @@ def test_a_watched_model_moving_exits_one(alert_book_path, monkeypatch):
     assert result.exit_code == 1
     assert 'Watched models are out of date' in result.stdout
     assert 'gpt-5.6-terra' in result.stdout
+
+
+def test_a_usage_broken_source_still_reports_its_token_drift(
+    alert_book_path, monkeypatch
+):
+    """The December incident: OpenAI's image fee vanished, the source went
+    broken, and its perfectly good token table left the diff with it. The table
+    must still be reported while the broken source keeps the exit code it
+    earned — the fee failure is real, it just says nothing about token rates."""
+    _stub_fetch(
+        monkeypatch,
+        _fetched({'openai': CUT_TERRA, 'google': BOOK_GEMINI}, ok=False, tokens_ok=True),
+    )
+
+    result = runner.invoke(main.app, ['check', '--book-path', str(alert_book_path)])
+
+    assert 'gpt-5.6-terra' in result.stdout
+    assert 'BROKEN' in result.stdout
+    assert result.exit_code == main.EXIT_SOURCE_BROKEN
 
 
 def test_all_promotes_every_model_for_an_audit(alert_book_path, monkeypatch):

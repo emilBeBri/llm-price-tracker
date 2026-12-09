@@ -211,6 +211,7 @@ def test_usage_refresh_roundtrip_and_history_do_not_change_token_models(tmp_path
         source.url,
         True,
         usage_prices=source.parse_usage_prices(OPENAI),
+        tokens_ok=False,  # usage-only fixtures carry no token payload
     )
     updates = usage_price_updates(before, [result])
     book = apply_usage_prices(before, updates, '2026-10-29')
@@ -229,6 +230,7 @@ def test_usage_refresh_roundtrip_and_history_do_not_change_token_models(tmp_path
         source.url,
         True,
         usage_prices=source.parse_usage_prices(OPENAI.replace('$30.00', '$20.00')),
+        tokens_ok=False,
     )
     book = apply_usage_prices(
         restored, usage_price_updates(restored, [changed]), '2026-11-01'
@@ -252,9 +254,19 @@ def test_aggregator_and_failed_source_cannot_authorize_usage_prices():
             book,
             [
                 SourceResult(
-                    'openrouter', 'https://example.org', True, usage_prices=cards
+                    'openrouter',
+                    'https://example.org',
+                    True,
+                    usage_prices=cards,
+                    tokens_ok=False,
                 ),
-                SourceResult(source.name, source.url, False, usage_prices=cards),
+                SourceResult(
+                    source.name,
+                    source.url,
+                    False,
+                    usage_prices=cards,
+                    tokens_ok=False,
+                ),
             ],
         )
         == {}
@@ -270,6 +282,7 @@ def test_refresh_writes_usage_only_changes(tmp_path, monkeypatch):
         source.url,
         True,
         usage_prices=source.parse_usage_prices(_azure_body()),
+        tokens_ok=False,
     )
     path = tmp_path / 'book.json'
     save_book(PriceBook(updated_at='2026-10-01'), path)

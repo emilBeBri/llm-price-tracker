@@ -24,7 +24,7 @@ def _day(text: str) -> datetime:
 
 
 def _res(source: str, prices: dict[str, Price], ok: bool = True) -> SourceResult:
-    return SourceResult(source, f'https://{source}/', ok, prices)
+    return SourceResult(source, f'https://{source}/', ok, prices, tokens_ok=ok)
 
 
 def test_two_sources_agreeing_is_corroboration():
@@ -89,7 +89,14 @@ def test_broken_source_contributes_nothing():
     verdicts = reconcile(
         [
             _res('openai', {'a': Price(input=1.0, output=2.0)}),
-            SourceResult('google', 'https://g/', False, {}, 'page structure changed'),
+            SourceResult(
+                'google',
+                'https://g/',
+                False,
+                {},
+                'page structure changed',
+                tokens_ok=False,
+            ),
         ]
     )
     assert set(verdicts) == {'a'}
