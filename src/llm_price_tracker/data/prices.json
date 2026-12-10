@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-10",
   "models": {
     "anthropic/claude-fable-5": {
       "id": "claude-fable-5",
@@ -1444,6 +1444,34 @@
           }
         ]
       }
+    },
+    "google/gemini-transcribe-1": {
+      "id": "gemini-transcribe-1",
+      "vendor": "google",
+      "tiers": {
+        "standard": {
+          "input": 1.25,
+          "output": 7.5,
+          "effective_from": "2026-12-10"
+        }
+      },
+      "sources": [
+        "google"
+      ]
+    },
+    "google/gemini-transcribe-live-1": {
+      "id": "gemini-transcribe-live-1",
+      "vendor": "google",
+      "tiers": {
+        "standard": {
+          "input": 2.5,
+          "output": 15.0,
+          "effective_from": "2026-12-10"
+        }
+      },
+      "sources": [
+        "google"
+      ]
     },
     "google/genie-4": {
       "id": "genie-4",
