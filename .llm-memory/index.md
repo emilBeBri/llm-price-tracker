@@ -32,6 +32,9 @@ user has supplied — the agent NEVER writes into raw/.
 - [[a-source-may-need-a-second-document]] — Mistral's page links out for its API
   ids; `companion_url` + `parse(body, companion)`, a failure that parses nothing,
   and a slug→id map that never erases itself
+- [[groq-is-parked-not-retired]] — console.groq.com 403s every path from this
+  host; the source leaves SOURCES, its rows and parser stay, and the nightly run
+  stops reporting a failure nobody can fix
 
 ## parsing vendor pages
 - [[usage-price-cards]] — vendor-ingested image modalities, hosted fees and
@@ -75,6 +78,7 @@ user has supplied — the agent NEVER writes into raw/.
 
 [[a-usage-fee-failure-blinds-the-token-table]]
 [[a-source-may-need-a-second-document]]
+[[groq-is-parked-not-retired]]
 # project state
 
 [[AGENT-TODO]] — project todo MOC, managed by the todo_* tools.

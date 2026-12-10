@@ -58,7 +58,16 @@ SOURCES: tuple[Source, ...] = (
     MoonshotSource(),
     MistralSource(),
     ZaiSource(),
-    GroqSource(),
+    # Groq is PARKED, not retired. console.groq.com refuses every path from this
+    # host with `403 {"error":{"message":"Access denied. Please check your
+    # network settings."}}` — with a browser User-Agent and with the library
+    # one, on docs paths and /llms.txt alike, across two days of attempts. A
+    # key is no answer either: this is a public docs page being refused at the
+    # edge, not an auth challenge. The class, its parser tests and the six
+    # `groq/*` book rows (last observed 2026-11-01) all stay. What goes is the
+    # nightly fetch: a source that can never recover on its own turns every run
+    # red, which is exactly how a real alert gets ignored. Re-enable by putting
+    # GroqSource() back in this tuple.
     RegoloSource(),
     LlmPricesSource(),
     OpenRouterSource(),
