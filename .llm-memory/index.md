@@ -76,6 +76,7 @@ user has supplied — the agent NEVER writes into raw/.
 
 # orphans
 
+[[new-model-tier-rows-arrive-one-refresh-later]]
 [[a-usage-fee-failure-blinds-the-token-table]]
 [[a-source-may-need-a-second-document]]
 [[groq-is-parked-not-retired]]
