@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-12",
   "models": {
     "anthropic/claude-fable-5": {
       "id": "claude-fable-5",
@@ -3046,6 +3046,45 @@
         "openai"
       ],
       "note": "Model page (2026-11-22): $2/$10, cache read 0.10, write 2.50; past 272K input the whole request rebills at 2x input-and-cache and 1.5x output. Seeded from https://developers.openai.com/api/docs/models/gpt-6.2-sol, which the openai source does not parse - the pricing page it reads does not list the 6.2 line yet."
+    },
+    "openai/gpt-6.3-astra": {
+      "id": "gpt-6.3-astra",
+      "vendor": "openai",
+      "tiers": {
+        "standard": {
+          "input": 8.0,
+          "output": 40.0,
+          "cache_read": 0.4,
+          "cache_write": 10.0,
+          "effective_from": "2026-12-12",
+          "long_context": {
+            "input": 16.0,
+            "output": 60.0,
+            "cache_read": 0.8,
+            "cache_write": 20.0
+          },
+          "long_context_above": 272000
+        },
+        "fast": {
+          "input": 16.0,
+          "output": 80.0,
+          "cache_read": 0.8,
+          "cache_write": 20.0,
+          "effective_from": "2026-12-12",
+          "long_context": {
+            "input": 32.0,
+            "output": 120.0,
+            "cache_read": 1.6,
+            "cache_write": 40.0
+          },
+          "long_context_above": 272000
+        }
+      },
+      "sources": [
+        "llm-prices.com",
+        "openai",
+        "openrouter"
+      ]
     },
     "openai/gpt-image-1": {
       "id": "gpt-image-1",
