@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-20",
   "models": {
     "anthropic/claude-fable-5": {
       "id": "claude-fable-5",
@@ -1310,6 +1310,22 @@
         "openrouter"
       ]
     },
+    "google/gemini-helium": {
+      "id": "gemini-helium",
+      "vendor": "google",
+      "tiers": {
+        "standard": {
+          "input": 1.5,
+          "output": 7.5,
+          "cache_read": 0.075,
+          "effective_from": "2026-12-20"
+        }
+      },
+      "sources": [
+        "google",
+        "openrouter"
+      ]
+    },
     "google/gemini-nano-banana-2.1": {
       "id": "gemini-nano-banana-2.1",
       "vendor": "google",
@@ -1625,6 +1641,38 @@
       },
       "sources": [
         "mistral"
+      ]
+    },
+    "mistral/mistral-5-flash": {
+      "id": "mistral-5-flash",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.21,
+          "output": 0.6,
+          "cache_read": 0.025,
+          "effective_from": "2026-12-20"
+        }
+      },
+      "sources": [
+        "mistral",
+        "openrouter"
+      ]
+    },
+    "mistral/mistral-5-nano": {
+      "id": "mistral-5-nano",
+      "vendor": "mistral",
+      "tiers": {
+        "standard": {
+          "input": 0.105,
+          "output": 0.3,
+          "cache_read": 0.0125,
+          "effective_from": "2026-12-20"
+        }
+      },
+      "sources": [
+        "mistral",
+        "openrouter"
       ]
     },
     "mistral/mistral-large-4": {
