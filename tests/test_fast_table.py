@@ -11,7 +11,7 @@ from __future__ import annotations
 from llm_price_tracker.sources.vendors import OpenAISource
 
 CAPTION = (
-    'Short context: \u2264272K input tokens. Long context: >272K input tokens.\n'
+    'For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request.\n'
 )
 
 MODERN = """### Fast pricing data

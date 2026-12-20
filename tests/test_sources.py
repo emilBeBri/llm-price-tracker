@@ -39,7 +39,7 @@ def test_dollars_takes_the_first_amount():
 # --------------------------------------------------------------------------- #
 OPENAI_MD = """# Pricing
 
-Short context: ≤272K input tokens. Long context: >272K input tokens.
+For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request.
 
 ### Standard pricing data
 
@@ -172,13 +172,13 @@ def test_openai_refuses_a_band_with_only_a_write_rate():
 
 def test_openai_requires_exactly_one_threshold_sentence():
     missing = OPENAI_MD.replace(
-        'Short context: ≤272K input tokens. Long context: >272K input tokens.', ''
+        'For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request.', ''
     )
     with pytest.raises(ValueError):
         OpenAISource().parse(missing)
     contradictory = OPENAI_MD.replace(
-        'Short context: ≤272K input tokens. Long context: >272K input tokens.',
-        'Short context: ≤272K input tokens. Long context: >400K input tokens.',
+        'For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request.',
+        'For models and service tiers with **Long** rates, use **Short** for requests with up to 400,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request.',
     )
     with pytest.raises(ValueError):
         OpenAISource().parse(contradictory)
@@ -236,7 +236,7 @@ def test_openai_image_renamed_column_yields_no_rows():
 # a 12h column are published, in the short-context block and again in the long.
 OPENAI_MD_TTL = """# Pricing
 
-Short context: ≤272K input tokens. Long context: >272K input tokens.
+For models and service tiers with **Long** rates, use **Short** for requests with up to 272,000 input tokens, including cached input. Above 272,000 input tokens, Long rates apply to all input and output tokens in that request.
 
 ### Standard pricing data
 
@@ -892,90 +892,144 @@ def test_first_party_sources_are_registered_before_aggregators():
 
 
 # --------------------------------------------------------------------------- #
-# Google: MDX, not HTML. One `##` heading per model carrying its wire id in a
-# `{% id %}` directive, and the prices in a `{% table %}` inside the Standard
-# tab. There is no `<table>`, no `pricing-table` class and no pipe table: the
-# page redirects to aistudio.google.com and serves markdown whatever Accept
-# header is sent, which is why the old scrape read zero models.
+# Google: rendered markdown. One `##` heading per model carrying its wire id in
+# an `{#id}` anchor, and the prices in an HTML `<table>` under a tier label
+# line (Standard / Batch / Flex / Priority). The page redirects to
+# aistudio.google.com and content-negotiates: `Accept: text/html` returns the
+# SPA shell (zero models), `Accept: text/markdown` this page.
 # --------------------------------------------------------------------------- #
 GOOGLE_MD = """
-## Gemini 3.6 Flash  {% id="gemini-3.6-flash" %}
+## Gemini 3.6 Flash {#gemini-3.6-flash}
 
-{% tabs %}
-  {% tab title="Standard" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+*[`gemini-3.6-flash`](/docs/models/gemini-3.6-flash)*
 
-  ---
+Standard
 
-  * Input price
-  * Free of charge
-  * $1.50
+<table>
+<thead>
+<tr>
+<th>
 
-  ---
+Feature
 
-  * Output price (including thinking tokens)
-  * Free of charge
-  * $7.50
+</th>
+<th>
 
-  ---
+Free Tier
 
-  * Context caching price
-  * Free
-  * $0.15 $1.00 / 1,000,000 tokens per hour
+</th>
+<th>
 
-  {% /table %}
-  {% /tab %}
+Paid Tier, per 1M tokens in USD
 
-  {% tab title="Batch" %}
-  {% table %}
-  * Feature
-  * Paid Tier, per 1M tokens in USD
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  ---
+Input price
 
-  * Input price
-  * $0.75
+</th>
+<th>
 
-  ---
+Free of charge
 
-  * Output price (including thinking tokens)
-  * $3.75
+</th>
+<th>
 
-  {% /table %}
-  {% /tab %}
-{% /tabs %}
+$1.50
 
-## Gemini 2.5 Flash Image  {% id="gemini-2.5-flash-image" %}
+</th>
+</tr>
+<tr>
+<td>
 
-{% tabs %}
-  {% tab title="Standard" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+Output price (including thinking tokens)
 
-  ---
+</td>
+<td>
 
-  * Input price
-  * Not available
-  * $0.30 (text / image)
+Free of charge
 
-  ---
+</td>
+<td>
 
-  * Output price
-  * Not available
-  * $0.039 per image{% sup %}*{% /sup %}
+$7.50
 
-  {% /table %}
-  {% /tab %}
-{% /tabs %}
+</td>
+</tr>
+<tr>
+<td>
 
-## Something else  {% id="not-a-model" %}
+Context caching price
 
-Prose only, no tab and no table.
+</td>
+<td>
+
+Free
+
+</td>
+<td>
+
+$0.15 $1.00 / 1,000,000 tokens per hour
+
+</td>
+</tr>
+</tbody>
+</table>
+
+Batch
+
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Paid Tier, per 1M tokens in USD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input price</td>
+<td>$0.75</td>
+</tr>
+<tr>
+<td>Output price (including thinking tokens)</td>
+<td>$3.75</td>
+</tr>
+</tbody>
+</table>
+
+## Gemini 2.5 Flash Image {#gemini-2.5-flash-image}
+
+Standard
+
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Free Tier</th>
+<th>Paid Tier, per 1M tokens in USD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Input price</th>
+<th>Not available</th>
+<th>$0.30 (text / image)</th>
+</tr>
+<tr>
+<td>Output price</td>
+<td>Not available</td>
+<td>$0.039 per image</td>
+</tr>
+</tbody>
+</table>
+
+## Something else {#not-a-model}
+
+Prose only, no tier label and no table.
 """
 
 
@@ -999,13 +1053,19 @@ def test_google_refuses_a_cell_priced_in_something_other_than_tokens():
 
 
 def _md_model(model_id: str, *rows: tuple[str, str]) -> str:
-    """One MDX model section with a Standard tab, for cell-shaped tests."""
-    body = [f'## Model  {{% id="{model_id}" %}}', '', '{% tabs %}',
-            '  {% tab title="Standard" %}', '  {% table %}',
-            '  * Feature', '  * Free Tier', '  * Paid Tier, per 1M tokens in USD']
+    """One model section in Google's rendered-markdown shape, for cell tests.
+
+    `## <Name> {#wire-id}`, a `Standard` tier label, then an HTML `<table>`
+    whose third column is the paid tier — the shape aistudio.google.com has
+    served since 2026-12-20, replacing the MDX `{% tab %}` / `{% table %}`.
+    """
+    body = [f'## Model {{#{model_id}}}', '', 'Standard', '', '<table>', '<thead>',
+            '<tr>', '<th>Feature</th>', '<th>Free Tier</th>',
+            '<th>Paid Tier, per 1M tokens in USD</th>', '</tr>', '</thead>', '<tbody>']
     for label, cell in rows:
-        body += ['', '  ---', '', f'  * {label}', '  * Not available', f'  * {cell}']
-    body += ['  {% /table %}', '  {% /tab %}', '{% /tabs %}']
+        body += ['<tr>', f'<th>{label}</th>', '<th>Not available</th>',
+                 f'<th>{cell}</th>', '</tr>']
+    body += ['</tbody>', '</table>']
     return '\n'.join(body)
 
 
@@ -1041,16 +1101,19 @@ def test_google_records_the_prompt_size_band_on_the_same_row():
     assert price.long_context.cache_read == 0.40
 
 
-def test_google_reads_markdown_embedded_in_an_html_shell():
-    """What the FETCHER actually receives: the markdown wrapped in an HTML
-    document with its quotes and angle brackets escaped. Parsing the clean
-    markdown is not enough — this is the shape that ships."""
-    wrapped = GOOGLE_MD.replace('"', '&quot;').replace('&', '&amp;').replace(
-        '&amp;quot;', '&quot;'
+def test_google_reads_entities_escaped_inside_the_table_cells():
+    """What the fetcher actually receives: the markdown with the table cells
+    HTML-escaped (`prompts &lt;= 200k`). Parsing clean text is not enough — the
+    band regex only fires once the section is unescaped."""
+    escaped = _md_model(
+        'gemini-9-band',
+        ('Input price', '$2.00, prompts &lt;= 200k tokens $4.00, prompts &gt; 200k tokens'),
+        ('Output price', '$12.00, prompts &lt;= 200k tokens $18.00, prompts &gt; 200k'),
     )
-    assert '&quot;gemini-3.6-flash&quot;' in wrapped
-    flash = GoogleSource().parse(wrapped)['gemini-3.6-flash']
-    assert (flash.input, flash.output) == (1.50, 7.50)
+    price = GoogleSource().parse(escaped)['gemini-9-band']
+    assert (price.input, price.output) == (2.0, 12.0)
+    assert price.long_context_above == 200_000
+    assert (price.long_context.input, price.long_context.output) == (4.0, 18.0)
 
 
 def test_google_raises_rather_than_recording_an_absent_cache_rate():

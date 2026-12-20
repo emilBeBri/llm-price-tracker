@@ -184,10 +184,16 @@ class OpenAISource(Source):
     expect = ('gpt-5', 'gpt-image')
     expect_usage = ('openai.image.', 'openai.web_search')
 
-    # 'Short context: ≤272K input tokens. Long context: >272K input tokens.'
+    # 'For models and service tiers with **Long** rates, use **Short** for
+    # requests with up to 272,000 input tokens, including cached input. Above
+    # 272,000 input tokens, Long rates apply to all input and output tokens in
+    # that request.' Reworded from the old 'Short context: ≤272K input tokens.
+    # Long context: >272K input tokens.' on 2026-12-20; both numbers are read
+    # and must agree.
     _CAPTION = re.compile(
-        r'Short context:\s*≤\s*([\d.]+)\s*K input tokens\.\s*'
-        r'Long context:\s*>\s*([\d.]+)\s*K input tokens'
+        r'use\s+\*\*Short\*\*\s+for\s+requests\s+with\s+up\s+to\s+([\d,]+)\s+'
+        r'input tokens.*?Above\s+([\d,]+)\s+input tokens',
+        re.S,
     )
     _SECTION = '### Standard pricing data'
     # 'gpt-5.5 (<272K context length)' -> 'gpt-5.5'
@@ -235,21 +241,20 @@ class OpenAISource(Source):
     def _threshold(self, body: str) -> int:
         """The long-context boundary, from the sentence the page publishes.
 
-        'Short context: ≤272K input tokens. Long context: >272K input tokens.'
-        — once, document-wide, above nothing in particular. Read, not assumed:
-        a page that drops or rewrites the sentence raises rather than keeping
-        yesterday's boundary, because a stale threshold silently prices a large
-        prompt at the small-prompt rate.
+        Published once, document-wide, above nothing in particular. Read, not
+        assumed: a page that drops or rewrites the sentence raises rather than
+        keeping yesterday's boundary, because a stale threshold silently prices
+        a large prompt at the small-prompt rate.
         """
         found = self._CAPTION.findall(body)
         if len(found) != 1:
             raise ValueError(
                 f'long-context caption: {len(found)} occurrences, expected exactly 1'
             )
-        short, long_ = found[0]
-        if float(short) != float(long_):
+        short, long_ = (int(n.replace(',', '')) for n in found[0])
+        if short != long_:
             raise ValueError(f'long-context caption disagrees with itself: {found[0]}')
-        return int(float(short) * 1_000)
+        return short
 
     def _long_block(
         self, row: list[str], cols: dict[str, int | None], model: str
@@ -527,70 +532,50 @@ class OpenAISource(Source):
 
 
 def _md_sections(body: str) -> Iterator[tuple[str, str]]:
-    """(wire id, section text) for every `## <name> {% id="…" %}` section.
+    """(wire id, section text) for every `## <name> {#id}` section.
 
-    This page is MDX, not HTML: each model is an `##` heading carrying its own
-    wire id in a directive, and the prices live in a `{% table %}` inside a
-    `{% tab title="Standard" %}`. There are no `<table>` elements and no pipe
-    tables at all, which is why the HTML parser and `_pipe_tables` both return
-    nothing here.
+    The page is markdown: each model is an `##` heading carrying its own wire
+    id in an `{#id}` anchor (`## Gemini Helium {#gemini-helium}`), and the
+    prices live in HTML `<table>` blocks under a tier label line (`Standard`,
+    `Batch`, `Flex`, `Priority`). This replaces the MDX shape (`{% tab %}` /
+    `{% table %}` with `*`-bulleted rows) the aistudio renderer dropped when
+    the page moved there on 2026-12-20.
     """
-    # The fetched page wraps the markdown in an HTML shell and escapes it on
-    # the way through: `{% id=&quot;gemini-4-argon&quot; %}`, `prompts &lt;= 200k`.
-    # Unescape once, here, so every downstream reader works on the document the
-    # vendor wrote rather than on its HTML-escaped copy.
+    # The body still carries HTML entities inside the tables
+    # (`prompts &lt;= 200k`, `&gt; 200k`). Unescape once, here, so every
+    # downstream reader works on the text the vendor wrote.
     for chunk in re.split(r'(?m)^## ', html.unescape(body))[1:]:
-        match = re.search(r'\{%\s*id="([^"]+)"\s*%\}', chunk)
+        match = re.search(r'\{#([^\s}]+)', chunk.split('\n', 1)[0])
         if match is not None:
             yield match[1], chunk
 
 
-def _md_cells(row: str) -> list[str]:
-    """One MDX table row's cells: `*` bullets, continuation lines folded in.
-
-    A cell can span several lines (a per-image equivalence note under the token
-    rate), so a bullet starts a cell and every following non-bullet line belongs
-    to it. `*` must be followed by whitespace — `*[text](link)*` is emphasis.
-    """
-    cells: list[str] = []
-    current: list[str] = []
-    for line in row.splitlines():
-        stripped = line.strip()
-        if stripped.startswith('*') and stripped[1:2].isspace():
-            if current:
-                cells.append(' '.join(current).strip())
-            current = [stripped[1:].strip()]
-        elif stripped and current:
-            current.append(stripped)
-    if current:
-        cells.append(' '.join(current).strip())
-    return cells
+def _html_table_rows(table: str) -> list[list[str]]:
+    """Rows of an HTML `<table>` as lists of whitespace-collapsed cell text."""
+    rows: list[list[str]] = []
+    for tr in HTMLParser(table).css('tr'):
+        cells = [' '.join(cell.text().split()) for cell in tr.css('th, td')]
+        if cells:
+            rows.append(cells)
+    return rows
 
 
 def _md_paid_column(section: str) -> dict[str, str]:
-    """{row label lowercased: the PAID tier cell} for the Standard tab.
+    """{row label lowercased: the PAID tier cell} for the Standard tier.
 
     Selection is by name at every step, because a positional read records a
-    confident wrong price the first time the page reorders a column: the tab by
-    its title, the table by its directive, the paid column by its header cell
-    ('Paid Tier, per 1M tokens in USD'), and each row by its label. A row whose
-    width disagrees with the header is not a row we understand — it raises
-    rather than shifting a neighbouring price into the answer.
+    confident wrong price the first time the page reorders a column: the tier
+    by its own label line, the paid column by its header cell ('Paid Tier, per
+    1M tokens in USD'), and each row by its label. A row whose width disagrees
+    with the header is not a row we understand — it raises rather than
+    shifting a neighbouring price into the answer.
     """
-    tab = re.search(
-        r'\{%\s*tab title="Standard"\s*%\}(.*?)\{%\s*/tab\s*%\}', section, re.S
+    standard = re.search(
+        r'(?m)^Standard[ \t]*\n\s*(<table>.*?</table>)', section, re.S
     )
-    if tab is None:
+    if standard is None:
         return {}
-    table = re.search(r'\{%\s*table\s*%\}(.*?)\{%\s*/table\s*%\}', tab[1], re.S)
-    if table is None:
-        return {}
-    rows = [
-        _md_cells(part)
-        for part in re.split(r'(?m)^\s*---\s*$', table[1])
-        if part.strip()
-    ]
-    rows = [row for row in rows if row]
+    rows = _html_table_rows(standard[1])
     if not rows:
         return {}
     header = rows[0]
@@ -638,6 +623,12 @@ class GoogleSource(Source):
 
     name = 'google'
     url = 'https://ai.google.dev/gemini-api/docs/pricing'
+    # The host content-negotiates: `Accept: text/html` follows the redirect to
+    # aistudio.google.com and returns its 196 KB SPA shell, which parses zero
+    # models. Asking for markdown gets the rendered page (123 KB) this parser
+    # reads. Same rule as OpenAISource: `accept` must match what `parse`
+    # expects.
+    accept = 'text/markdown,text/plain,*/*'
     expect = ('gemini-3',)
     expect_usage = ('google.image.', 'google.web_search.gemini3')
 

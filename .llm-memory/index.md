@@ -49,6 +49,9 @@ user has supplied — the agent NEVER writes into raw/.
 - [[the-markdown-rendering-can-empty-its-tables]] — Mintlify's `.md` ships
   `<tbody />` for a table the HTML still carries in its RSC payload; read the
   payload, and grep the HTML for the model id before calling a source dead
+- [[google-pricing-negotiates-markdown-and-html-tables]] — Accept decides
+  whether aistudio.google.com answers with its SPA shell or rendered markdown;
+  the tables are HTML `<table>` under a `Standard` line now, ids in `{#id}`
 
 ## alerting & exit codes
 - [[alert-tiers-are-not-data-tiers]] — watched vs background drift, `watch.toml`,

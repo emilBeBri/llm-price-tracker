@@ -75,20 +75,26 @@ def test_anthropic_search_price_comes_from_the_published_sentence(sentence, curr
 
 
 def _md_usage(model: str, *rows: tuple[str, str]) -> str:
-    """One MDX model section with a Standard tab, Google's current rendering."""
+    """One model section in Google's rendered-markdown shape (see _md_model)."""
     body = [
-        f'## Model  {{% id="{model}" %}}',
+        f'## Model {{#{model}}}',
         '',
-        '{% tabs %}',
-        '  {% tab title="Standard" %}',
-        '  {% table %}',
-        '  * Feature',
-        '  * Free Tier',
-        '  * Paid Tier, per 1M tokens in USD',
+        'Standard',
+        '',
+        '<table>',
+        '<thead>',
+        '<tr>',
+        '<th>Feature</th>',
+        '<th>Free Tier</th>',
+        '<th>Paid Tier, per 1M tokens in USD</th>',
+        '</tr>',
+        '</thead>',
+        '<tbody>',
     ]
     for label, cell in rows:
-        body += ['', '  ---', '', f'  * {label}', '  * Not available', f'  * {cell}']
-    body += ['  {% /table %}', '  {% /tab %}', '{% /tabs %}']
+        body += ['<tr>', f'<th>{label}</th>', '<th>Not available</th>',
+                 f'<th>{cell}</th>', '</tr>']
+    body += ['</tbody>', '</table>']
     return '\n'.join(body)
 
 
