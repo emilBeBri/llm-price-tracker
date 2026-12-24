@@ -7,6 +7,7 @@ that had silently killed the OpenAI one fixed here from the start.
 from __future__ import annotations
 
 import html
+import json
 import re
 from collections.abc import Iterator
 from datetime import date
@@ -1697,6 +1698,65 @@ class RegoloSource(Source):
                 continue
             out[model_id] = Price(
                 input=round(inp * EUR_USD, 4), output=round(outp * EUR_USD, 4)
+            )
+        return out
+
+
+class IncoSource(Source):
+    """Inco AI's public model catalogue — a JSON API, not a pricing page.
+
+    `GET https://api.inco.ai/v1/models` answers 200 with no credentials and
+    lists every id the host sells with `pricing: {input, cached_input,
+    output}` in USD per 1M tokens. There is no HTML or markdown document to
+    parse; `Accept: application/json` is the whole contract.
+
+    Inco folds its service tier into the id: `:fast` bills exactly 2x the
+    standard tier, and the standard tier is spelled bare for some models
+    (`glm-5.3-flash`) and `:standard` for others (`kimi-k3.1-pro:standard`).
+    The unauthenticated catalogue is the account-independent superset: an
+    EU/UK account's authenticated listing drops the relayed models (Inco 403s
+    those), but the book records what the host PUBLISHES, and which ids an
+    account may call is a consumer-side fact.
+
+    No cache-write rate is published, so `cache_write` stays None.
+    """
+
+    name = 'inco'
+    url = 'https://api.inco.ai/v1/models'
+    accept = 'application/json,*/*'
+    expect = ('deepseek-v4.1-flash', 'kimi-k3.1-pro')
+
+    def parse(self, body: str, companion: str | None = None) -> dict[str, Price]:
+        try:
+            payload = json.loads(body)
+        except ValueError:
+            return {}
+        rows = payload.get('data') if isinstance(payload, dict) else None
+        if not isinstance(rows, list):
+            return {}
+        out: dict[str, Price] = {}
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            model_id = row.get('id')
+            pricing = row.get('pricing')
+            if not isinstance(model_id, str) or not model_id:
+                continue
+            if not isinstance(pricing, dict):
+                continue
+            input_rate = pricing.get('input')
+            output_rate = pricing.get('output')
+            if not isinstance(input_rate, (int, float)) or not isinstance(
+                output_rate, (int, float)
+            ):
+                continue
+            cached = pricing.get('cached_input')
+            out[model_id] = Price(
+                input=float(input_rate),
+                output=float(output_rate),
+                cache_read=float(cached)
+                if isinstance(cached, (int, float))
+                else None,
             )
         return out
 

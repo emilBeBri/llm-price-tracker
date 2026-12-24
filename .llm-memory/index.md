@@ -35,6 +35,9 @@ user has supplied — the agent NEVER writes into raw/.
 - [[groq-is-parked-not-retired]] — console.groq.com 403s every path from this
   host; the source leaves SOURCES, its rows and parser stay, and the nightly run
   stops reporting a failure nobody can fix
+- [[inco-publishes-a-json-catalogue]] — a JSON API, not a page; the tier is
+  inside the wire id, cached_input is the cache read, and the catalogue lists
+  the relayed ids an EU account cannot call
 
 ## parsing vendor pages
 - [[usage-price-cards]] — vendor-ingested image modalities, hosted fees and

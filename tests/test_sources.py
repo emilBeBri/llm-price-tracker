@@ -4,6 +4,7 @@ No network. Each fixture reproduces the exact structural trap that broke a
 parser in practice, so the test fails if someone "simplifies" the fix away.
 """
 
+import json
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -16,6 +17,7 @@ from llm_price_tracker.sources import (
     DeepSeekSource,
     GoogleSource,
     GroqSource,
+    IncoSource,
     LlmPricesSource,
     MoonshotSource,
     OpenAISource,
@@ -889,6 +891,7 @@ def test_first_party_sources_are_registered_before_aggregators():
     names = [source.name for source in SOURCES]
     assert names.index('moonshot') < names.index('llm-prices.com')
     assert names.index('zai') < names.index('llm-prices.com')
+    assert names.index('inco') < names.index('llm-prices.com')
 
 
 # --------------------------------------------------------------------------- #
@@ -1462,7 +1465,7 @@ def test_a_missing_fee_does_not_disqualify_the_token_table():
 
     assert result.ok is False, 'the fee is still a source failure'
     assert result.tokens_ok is True
-    assert set(reconcile([result])) == {'wanted-1'}
+    assert set(reconcile([result])) == {'acme/wanted-1'}
 
 
 def test_a_rejected_token_parse_is_not_reconciled_even_with_a_missing_fee():
@@ -1500,4 +1503,66 @@ def test_a_usage_only_source_authorizes_no_token_prices():
 
     assert result.ok is True
     assert result.tokens_ok is False
+
+
+# --------------------------------------------------------------------------- #
+# Inco: a JSON catalogue (`GET /v1/models`), not a pricing page. The host folds
+# the service tier into the id (`:fast` / `:standard`, bare for some models)
+# and lists the relayed tiers an EU/UK account cannot call — the book records
+# what the host publishes, not what one account may buy.
+# --------------------------------------------------------------------------- #
+INCO_JSON = json.dumps({
+    'object': 'list',
+    'data': [
+        {
+            'id': 'deepseek-v4.1-flash:fast',
+            'object': 'model',
+            'mode': 'fast',
+            'pricing': {'input': 0.6, 'cached_input': 0.012, 'output': 2.4},
+        },
+        {
+            'id': 'kimi-k3.1-pro:standard',
+            'object': 'model',
+            'mode': 'standard',
+            'pricing': {'input': 2, 'cached_input': 0.2, 'output': 10},
+        },
+        {
+            'id': 'glm-5.3-flash',
+            'object': 'model',
+            'mode': 'standard',
+            'pricing': {'input': 0.15, 'cached_input': 0.03, 'output': 0.5},
+        },
+        {'id': 'unpriced-preview', 'object': 'model', 'pricing': {}},
+    ],
+})
+
+
+def test_inco_reads_cached_input_as_cache_read_and_leaves_cache_write_none():
+    prices = IncoSource().parse(INCO_JSON)
+
+    fast = prices['deepseek-v4.1-flash:fast']
+    assert (fast.input, fast.output, fast.cache_read) == (0.6, 2.4, 0.012)
+    # Inco publishes no cache-write rate: None is the vendor fact, not 0.
+    assert fast.cache_write is None
+
+
+def test_inco_keeps_the_hosts_tier_spelling_in_the_id():
+    """`:fast` and `:standard` are Inco's own ids — folding them would lose
+    which rate a call is billed at, and bebri-chat resolves against them."""
+    prices = IncoSource().parse(INCO_JSON)
+    assert set(prices) == {
+        'deepseek-v4.1-flash:fast',
+        'kimi-k3.1-pro:standard',
+        'glm-5.3-flash',
+    }
+
+
+def test_inco_skips_rows_without_a_usable_rate():
+    assert 'unpriced-preview' not in IncoSource().parse(INCO_JSON)
+
+
+def test_inco_non_json_or_truncated_body_parses_to_nothing():
+    assert IncoSource().parse('<html>blocked</html>') == {}
+    assert IncoSource().parse('') == {}
+    assert IncoSource().parse('{"data": "nope"}') == {}
 

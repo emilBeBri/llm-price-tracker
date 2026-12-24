@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-24",
   "models": {
     "anthropic/claude-fable-5": {
       "id": "claude-fable-5",
@@ -299,6 +299,23 @@
         "openrouter"
       ]
     },
+    "anthropic/claude-opus-5.6": {
+      "id": "claude-opus-5.6",
+      "vendor": "anthropic",
+      "tiers": {
+        "standard": {
+          "input": 4.0,
+          "output": 20.0,
+          "cache_read": 0.2,
+          "cache_write": 5.0,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "anthropic",
+        "openrouter"
+      ]
+    },
     "anthropic/claude-sonnet-4": {
       "id": "claude-sonnet-4",
       "vendor": "anthropic",
@@ -380,6 +397,23 @@
       "sources": [
         "anthropic",
         "llm-prices.com",
+        "openrouter"
+      ]
+    },
+    "anthropic/claude-sonnet-5.6": {
+      "id": "claude-sonnet-5.6",
+      "vendor": "anthropic",
+      "tiers": {
+        "standard": {
+          "input": 2.0,
+          "output": 10.0,
+          "cache_read": 0.1,
+          "cache_write": 2.5,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "anthropic",
         "openrouter"
       ]
     },
@@ -1587,6 +1621,127 @@
         "groq"
       ]
     },
+    "inco/deepseek-v4.1-flash": {
+      "id": "deepseek-v4.1-flash",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 0.3,
+          "output": 1.2,
+          "cache_read": 0.006,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco"
+      ]
+    },
+    "inco/deepseek-v4.1-flash:fast": {
+      "id": "deepseek-v4.1-flash:fast",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 0.6,
+          "output": 2.4,
+          "cache_read": 0.012,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco"
+      ]
+    },
+    "inco/glm-5.3-flash": {
+      "id": "glm-5.3-flash",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 0.15,
+          "output": 0.5,
+          "cache_read": 0.03,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco"
+      ]
+    },
+    "inco/glm-5.3-flash:fast": {
+      "id": "glm-5.3-flash:fast",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 0.3,
+          "output": 1.0,
+          "cache_read": 0.06,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco"
+      ]
+    },
+    "inco/kimi-k3.1-pro:fast": {
+      "id": "kimi-k3.1-pro:fast",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 4.0,
+          "output": 20.0,
+          "cache_read": 0.2,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco"
+      ]
+    },
+    "inco/kimi-k3.1-pro:standard": {
+      "id": "kimi-k3.1-pro:standard",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 2.0,
+          "output": 10.0,
+          "cache_read": 0.2,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco"
+      ]
+    },
+    "inco/minimax-m3.1-flash": {
+      "id": "minimax-m3.1-flash",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 0.15,
+          "output": 0.6,
+          "cache_read": 0.03,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco",
+        "openrouter"
+      ]
+    },
+    "inco/minimax-m3.1-flash:fast": {
+      "id": "minimax-m3.1-flash:fast",
+      "vendor": "inco",
+      "tiers": {
+        "standard": {
+          "input": 0.3,
+          "output": 1.2,
+          "cache_read": 0.06,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
+        "inco"
+      ]
+    },
     "mistral/codestral-2508": {
       "id": "codestral-2508",
       "vendor": "mistral",
@@ -1824,6 +1979,22 @@
       },
       "sources": [
         "llm-prices.com",
+        "moonshot"
+      ]
+    },
+    "moonshot/kimi-k3.2-flash": {
+      "id": "kimi-k3.2-flash",
+      "vendor": "moonshot",
+      "tiers": {
+        "standard": {
+          "input": 0.3,
+          "output": 1.2,
+          "cache_read": 0.006,
+          "cache_write": 0.3,
+          "effective_from": "2026-12-24"
+        }
+      },
+      "sources": [
         "moonshot"
       ]
     },

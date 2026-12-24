@@ -188,7 +188,31 @@ def _report_sources(results) -> bool:
     return all(r.ok for r in results)
 
 
-def _drift_table(deltas, title: str, title_style: str) -> Table:
+def _shared_ids(verdicts) -> set[str]:
+    """Wire ids that more than one first-party host priced in this run.
+
+    Two hosts reselling one open-weight model each get their own verdict and
+    book row; only those ids need the `<vendor>/` qualifier in a table, so
+    every other row keeps its short name.
+    """
+    counts: dict[str, int] = {}
+    for v in verdicts.values():
+        if v.vendor is not None:
+            counts[v.model_id] = counts.get(v.model_id, 0) + 1
+    return {mid for mid, n in counts.items() if n > 1}
+
+
+def _display_id(model_id: str, verdict, shared: set[str]) -> str:
+    """`<vendor>/<id>` when the id is shared by two hosts, else the bare id."""
+    vendor = verdict.vendor if verdict is not None else None
+    if vendor is not None and model_id in shared:
+        return model_key(vendor, model_id)
+    return model_id
+
+
+def _drift_table(
+    deltas, title: str, title_style: str, shared: set[str] = frozenset()
+) -> Table:
     table = Table(
         title=title,
         title_style=title_style,
@@ -202,7 +226,7 @@ def _drift_table(deltas, title: str, title_style: str) -> Table:
     table.add_column('corroborated by', style='dim')
     for d in deltas:
         table.add_row(
-            d.model_id,
+            _display_id(d.model_id, d.verdict, shared),
             d.drift.value,
             _price_cell(d.old),
             _price_cell(d.new)
@@ -254,6 +278,7 @@ def check(
     sources_ok = _report_sources(results)
 
     verdicts = reconcile(results)
+    shared = _shared_ids(verdicts)
     all_conflicts = [v for v in verdicts.values() if v.agreement is Agreement.CONFLICT]
     # Only disagreements a primary document participates in get the full
     # table. Aggregator-vs-aggregator conflicts are permanent by nature —
@@ -274,8 +299,8 @@ def check(
         for name in sorted({n for v in conflicts for n in v.values}):
             table.add_column(name, justify='right')
         names = sorted({n for v in conflicts for n in v.values})
-        for v in sorted(conflicts, key=lambda x: x.model_id):
-            row = [v.model_id]
+        for v in sorted(conflicts, key=lambda x: (x.model_id, x.vendor or '')):
+            row = [_display_id(v.model_id, v, shared)]
             for n in names:
                 p = v.values.get(n)
                 # in/out/cache, all three. Showing only in/out made a cache-only
@@ -357,6 +382,7 @@ def check(
                 announced,
                 'Announced — published, not yet in force (recorded, no alert)',
                 'green',
+                shared,
             )
         )
     if arrived:
@@ -370,18 +396,21 @@ def check(
                 background,
                 'Background models changed — reported, not alerted',
                 'dim',
+                shared,
             )
         )
     if watched:
         console.print(
-            _drift_table(watched, 'Watched models are out of date', 'bold red')
+            _drift_table(
+                watched, 'Watched models are out of date', 'bold red', shared
+            )
         )
 
     agree = sum(1 for v in verdicts.values() if v.agreement is Agreement.AGREE)
     single = sum(1 for v in verdicts.values() if v.agreement is Agreement.SINGLE)
     absent = sum(1 for d in deltas if d.drift is Drift.ABSENT)
     console.print(
-        f'\n[bold]{len(verdicts)}[/] models seen · '
+        f'\n[bold]{len({v.model_id for v in verdicts.values()})}[/] models seen · '
         f'[green]{agree}[/] corroborated by 2+ sources · '
         f'{single} single-source · [yellow]{len(all_conflicts)}[/] conflicting\n'
         f'[bold]{len(watched)}[/] watched row(s) out of date · '
@@ -420,6 +449,7 @@ def refresh(
     _report_sources(results)
 
     verdicts = reconcile(results)
+    shared = _shared_ids(verdicts)
     book = load_book(book_path)
     deltas = diff_book(book, verdicts)
     usage_updates = usage_price_updates(book, results)
@@ -443,7 +473,10 @@ def refresh(
             _price_cell(d.new) + _announce_cell(d.new) + _cache_note(d.old, d.new)
             + _band_note(d.old, d.new)
         )
-        console.print(f'  {d.drift.value:8} {d.model_id:34} {old:>18} -> {new}')
+        console.print(
+            f'  {d.drift.value:8} {_display_id(d.model_id, d.verdict, shared):34} '
+            f'{old:>18} -> {new}'
+        )
 
     for key, card in sorted(usage_updates.items()):
         rates = ', '.join(

@@ -11,6 +11,7 @@ from llm_price_tracker.compare import (
     Agreement,
     Drift,
     apply_deltas,
+    apply_tier_prices,
     diff_book,
     is_corroborated,
     reconcile,
@@ -32,8 +33,8 @@ def test_two_sources_agreeing_is_corroboration():
     verdicts = reconcile(
         [_res('openai', {'gpt-x': p}), _res('llm-prices.com', {'gpt-x': p})]
     )
-    assert verdicts['gpt-x'].agreement is Agreement.AGREE
-    assert verdicts['gpt-x'].corroborated_by == ['llm-prices.com', 'openai']
+    assert verdicts['openai/gpt-x'].agreement is Agreement.AGREE
+    assert verdicts['openai/gpt-x'].corroborated_by == ['llm-prices.com', 'openai']
 
 
 def test_stale_aggregator_row_is_a_conflict_not_a_silent_overwrite():
@@ -44,7 +45,7 @@ def test_stale_aggregator_row_is_a_conflict_not_a_silent_overwrite():
             _res('llm-prices.com', {'o3': Price(input=10.0, output=40.0)}),
         ]
     )
-    v = verdicts['o3']
+    v = verdicts['openai/o3']
     assert v.agreement is Agreement.CONFLICT
     # The vendor page wins when a value has to be chosen.
     assert v.best.input == 2.0
@@ -64,7 +65,7 @@ def test_cache_only_disagreement_still_counts_as_conflict():
             ),
         ]
     )
-    assert verdicts['d'].agreement is Agreement.CONFLICT
+    assert verdicts['deepseek/d'].agreement is Agreement.CONFLICT
 
 
 def test_missing_field_is_not_a_disagreement():
@@ -75,7 +76,7 @@ def test_missing_field_is_not_a_disagreement():
             _res('llm-prices.com', {'g': Price(input=1.0, output=2.0)}),
         ]
     )
-    assert verdicts['g'].agreement is Agreement.AGREE
+    assert verdicts['openai/g'].agreement is Agreement.AGREE
 
 
 def test_single_source_is_flagged_not_silently_trusted():
@@ -99,7 +100,7 @@ def test_broken_source_contributes_nothing():
             ),
         ]
     )
-    assert set(verdicts) == {'a'}
+    assert set(verdicts) == {'openai/a'}
 
 
 def test_aggregator_only_model_is_not_corroborated():
@@ -258,7 +259,7 @@ def test_vendor_peak_vs_aggregator_without_peak_is_agreement_not_conflict():
             _res('openrouter', {'d': Price(input=0.22, output=0.22)}),
         ]
     )
-    assert verdicts['d'].agreement is Agreement.AGREE
+    assert verdicts['deepseek/d'].agreement is Agreement.AGREE
 
 
 def test_book_without_peak_vs_vendor_with_peak_is_changed():
@@ -570,3 +571,90 @@ def test_a_second_vendor_gets_its_own_row_instead_of_taking_the_first():
     assert after.models['deepseek-v4.1-flash'].standard.input == 0.495
     assert after.models['inco/deepseek-v4.1-flash'].vendor == 'inco'
     assert after.models['inco/deepseek-v4.1-flash'].standard.input == 0.30
+
+
+def test_two_hosts_publishing_one_id_get_their_own_verdicts():
+    """Regolo and Inco both sell `deepseek-v4.1-flash`, at different prices.
+
+    The id is not the row: grouping by id made a host-vs-host pair a
+    "conflict", let source order pick which host's price was recorded, and
+    left the other host's book row matching nothing.
+    """
+    verdicts = reconcile(
+        [
+            _res('regolo', {'deepseek-v4.1-flash': Price(input=0.495, output=1.98)}),
+            _res('inco', {'deepseek-v4.1-flash': Price(input=0.30, output=1.20)}),
+        ]
+    )
+
+    assert set(verdicts) == {
+        'regolo/deepseek-v4.1-flash',
+        'inco/deepseek-v4.1-flash',
+    }
+    assert verdicts['regolo/deepseek-v4.1-flash'].agreement is Agreement.SINGLE
+    assert verdicts['inco/deepseek-v4.1-flash'].agreement is Agreement.SINGLE
+    assert verdicts['inco/deepseek-v4.1-flash'].best.input == 0.30
+
+
+def test_an_aggregator_cannot_corroborate_a_shared_id():
+    """One wire id, two hosts: an aggregator's figure names neither host."""
+    verdicts = reconcile(
+        [
+            _res('regolo', {'x': Price(input=0.5, output=2.0)}),
+            _res('inco', {'x': Price(input=0.3, output=1.2)}),
+            _res('openrouter', {'x': Price(input=0.13, output=0.59)}),
+        ]
+    )
+
+    assert verdicts['regolo/x'].agreement is Agreement.SINGLE
+    assert verdicts['inco/x'].agreement is Agreement.SINGLE
+    assert verdicts['x'].agreement is Agreement.SINGLE
+    assert verdicts['x'].corroborated_by == ['openrouter']
+
+
+def test_diff_resolves_each_host_when_two_share_an_id():
+    book = PriceBook(
+        updated_at='2026-01-01',
+        models={
+            'regolo/x': ModelEntry(
+                id='x', vendor='regolo', tiers={STANDARD: Price(input=0.5, output=2.0)}
+            )
+        },
+    )
+    verdicts = reconcile(
+        [
+            _res('regolo', {'x': Price(input=0.5, output=2.0)}),
+            _res('inco', {'x': Price(input=0.3, output=1.2)}),
+        ]
+    )
+
+    deltas = diff_book(book, verdicts)
+    by_host = {d.verdict.vendor: d for d in deltas if d.verdict is not None}
+    assert by_host['regolo'].drift is Drift.SAME
+    assert by_host['inco'].drift is Drift.NEW
+
+    after = apply_deltas(book, deltas, updated_at='2026-12-24')
+    assert after.models['regolo/x'].standard.input == 0.5
+    assert after.models['inco/x'].standard.input == 0.3
+
+
+def test_a_tier_observation_lands_on_the_observing_hosts_row():
+    """A tier is the observing host's fact. With two rows sharing an id an
+    unqualified `_row_key` skipped it; with only another host's row in the
+    book it attached the tier to that host."""
+    tier = {'fast': {'m': Price(input=2.0, output=4.0)}}
+    result = SourceResult('openai', 'https://openai.test/', True, tier_prices=tier, tokens_ok=True)
+    book = PriceBook(updated_at='2026-01-01', models={
+        'openai/m': ModelEntry(id='m', vendor='openai', tiers={STANDARD: Price(input=1.0, output=2.0)}),
+        'zai/m': ModelEntry(id='m', vendor='zai', tiers={STANDARD: Price(input=9.0, output=9.0)}),
+    })
+
+    after = apply_tier_prices(book, [result], updated_at='2026-12-24')
+    assert 'fast' in after.models['openai/m'].tiers
+    assert 'fast' not in after.models['zai/m'].tiers
+
+    only_other = PriceBook(updated_at='2026-01-01', models={
+        'zai/m': ModelEntry(id='m', vendor='zai', tiers={STANDARD: Price(input=9.0, output=9.0)}),
+    })
+    stayed = apply_tier_prices(only_other, [result], updated_at='2026-12-24')
+    assert 'fast' not in stayed.models['zai/m'].tiers

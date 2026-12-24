@@ -67,11 +67,22 @@ class Verdict:
     values: dict[str, Price]  # source name -> what it said
 
     @property
-    def vendor_value(self) -> Price | None:
-        for name, price in self.values.items():
+    def vendor(self) -> str | None:
+        """The first-party host that priced this row, or None for aggregator-only.
+
+        A verdict is one book ROW — one host's model — so at most one
+        first-party source contributes to it. Finding it here is what lets the
+        diff resolve the row when two hosts share a wire id.
+        """
+        for name in self.values:
             if name not in AGGREGATOR_SOURCES:
-                return price
+                return name
         return None
+
+    @property
+    def vendor_value(self) -> Price | None:
+        vendor = self.vendor
+        return self.values[vendor] if vendor is not None else None
 
     @property
     def best(self) -> Price:
@@ -182,21 +193,43 @@ def _same_scheduled(a: Price, b: Price) -> bool:
 
 
 def reconcile(results: list[SourceResult]) -> dict[str, Verdict]:
-    """Group every source's output by exact model id and classify agreement."""
-    by_model: dict[str, dict[str, Price]] = {}
+    """Group every source's output by the ROW it prices and classify agreement.
+
+    A row is one host's model, not a model id: hosts resell the same
+    open-weight model under the same wire id at different prices (Regolo and
+    Inco both publish `deepseek-v4.1-flash`), so grouping by id would fold two
+    vendors into one bogus "conflict" and let whichever source came first
+    supply the value — the same collision the book's `<vendor>/<id>` key
+    exists to stop. Verdict keys are therefore the book key for a first-party
+    sighting, and the bare id for an aggregator-only one.
+
+    An aggregator carries no host. Its sighting joins the host that published
+    the id when exactly one did; when several hosts share the id it can
+    corroborate none of them and stays an aggregator-only verdict of its own.
+    """
+    by_row: dict[tuple[str | None, str], dict[str, Price]] = {}
+    hosts: dict[str, list[str]] = {}
     for res in results:
         # Gate on the TOKEN channel, not overall source health: a missing image
         # fee marks the source broken and must keep its exit-code weight, but it
         # says nothing about a token table that parsed cleanly. `tokens_ok` is
         # False for a parse that returned nothing or missed every sentinel, so
         # a rejected payload still cannot reach the diff.
-        if not res.tokens_ok:
+        if not res.tokens_ok or res.source in AGGREGATOR_SOURCES:
             continue
         for model_id, price in res.prices.items():
-            by_model.setdefault(model_id, {})[res.source] = price
+            by_row.setdefault((res.source, model_id), {})[res.source] = price
+            hosts.setdefault(model_id, []).append(res.source)
+    for res in results:
+        if not res.tokens_ok or res.source not in AGGREGATOR_SOURCES:
+            continue
+        for model_id, price in res.prices.items():
+            owners = hosts.get(model_id, [])
+            vendor = owners[0] if len(owners) == 1 else None
+            by_row.setdefault((vendor, model_id), {})[res.source] = price
 
     verdicts: dict[str, Verdict] = {}
-    for model_id, values in by_model.items():
+    for (vendor, model_id), values in by_row.items():
         if len(values) == 1:
             agreement = Agreement.SINGLE
         else:
@@ -206,7 +239,8 @@ def reconcile(results: list[SourceResult]) -> dict[str, Verdict]:
                 if all(_agree(prices[0], p) for p in prices[1:])
                 else Agreement.CONFLICT
             )
-        verdicts[model_id] = Verdict(model_id, agreement, values)
+        key = model_key(vendor, model_id) if vendor else model_id
+        verdicts[key] = Verdict(model_id, agreement, values)
     return verdicts
 
 
@@ -222,10 +256,14 @@ def diff_book(book: PriceBook, verdicts: dict[str, Verdict]) -> list[BookDelta]:
     """
     deltas: list[BookDelta] = []
     matched: set[str] = set()
-    for model_id, verdict in sorted(verdicts.items()):
+    for verdict in sorted(verdicts.values(), key=lambda v: (v.model_id, v.vendor or '')):
+        # The verdict key is the book key for a host sighting and the bare id
+        # for an aggregator-only one; ROW resolution always starts from the
+        # wire id plus the host that priced it.
+        model_id = verdict.model_id
         # An aggregator-only sighting carries no host, so it may resolve only
         # to an id that is unambiguous in the book.
-        held_key, entry = _row_key(book.models, model_id, _first_party(verdict))
+        held_key, entry = _row_key(book.models, model_id, verdict.vendor)
         if held_key is not None:
             matched.add(held_key)
         old = entry.tiers.get(STANDARD) if entry else None
@@ -410,9 +448,14 @@ def apply_tier_prices(
         # NOT gated on `result.ok`: a source can be partly broken — OpenAI's is
         # marked broken because its USAGE-price rows moved — while its token
         # tables parse perfectly. The parsed tier rows are their own evidence.
+        vendor = None if result.source in AGGREGATOR_SOURCES else result.source
         for tier, rows in (result.tier_prices or {}).items():
             for model_id, price in rows.items():
-                key, entry = _row_key(models, model_id)
+                # Same row identity as the standard channel: the host that
+                # published the tier names its row. Unqualified, a shared id
+                # either attached the tier to the other host's row or skipped
+                # it as ambiguous.
+                key, entry = _row_key(models, model_id, vendor)
                 if entry is None:
                     continue
                 tiers = dict(entry.tiers)
@@ -498,20 +541,7 @@ def _rate_eq(x: float | None, y: float | None) -> bool:
     return abs(x - y) < EPSILON
 
 
-def _first_party(verdict: Verdict | None) -> str | None:
-    """The vendor page that saw this model, or None when only feeds did.
-
-    Returning None rather than `'unknown'` is deliberate: this is used to
-    RESOLVE a stored row, and a placeholder host matches nothing. Which row a
-    bare aggregator sighting belongs to is a question for `_row_key`'s
-    unambiguous-id branch, not for a fake vendor name.
-    """
-    if verdict is not None:
-        for name in verdict.values:
-            if name not in AGGREGATOR_SOURCES:
-                return name
-    return None
-
-
 def _vendor_of(delta: BookDelta) -> str:
-    return _first_party(delta.verdict) or 'unknown'
+    # `'unknown'` is the placeholder host for an aggregator-only sighting; it
+    # matches no stored row, and `_row_key` resolves those by unambiguous id.
+    return (delta.verdict.vendor if delta.verdict is not None else None) or 'unknown'

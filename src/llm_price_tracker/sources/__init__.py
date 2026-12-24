@@ -19,6 +19,7 @@ from .vendors import (
     DeepSeekSource,
     GoogleSource,
     GroqSource,
+    IncoSource,
     MoonshotSource,
     MistralSource,
     OpenAISource,
@@ -33,6 +34,7 @@ __all__ = [
     'DeepSeekSource',
     'GoogleSource',
     'GroqSource',
+    'IncoSource',
     'LlmPricesSource',
     'MoonshotSource',
     'MistralSource',
@@ -58,6 +60,7 @@ SOURCES: tuple[Source, ...] = (
     MoonshotSource(),
     MistralSource(),
     ZaiSource(),
+    IncoSource(),
     # Groq is PARKED, not retired. console.groq.com refuses every path from this
     # host with `403 {"error":{"message":"Access denied. Please check your
     # network settings."}}` — with a browser User-Agent and with the library

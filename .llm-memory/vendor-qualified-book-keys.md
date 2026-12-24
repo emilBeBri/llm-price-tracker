@@ -51,7 +51,45 @@ Any code that resolves a model id against the book must go through `_row_key`,
 and an aggregator-only sighting carries no host — pass `None`, not the `unknown`
 placeholder, or the lookup matches nothing by construction.
 
+## Reconciliation was the third consumer, and it grouped by bare id too
+
+`reconcile` gathered every source's rows under the bare model id, so a shared id
+folded two hosts into one verdict: a bogus conflict between them (two hosts
+selling the same weights are two prices, not two sources for one), `best` taken
+from whichever host the SOURCES tuple listed first, and the other host's row
+left unmatched and reading ABSENT on every run. Adding Inco exposed both
+collisions: `deepseek-v4.1-flash` (Regolo + Inco) and `glm-5.3-flash` (z.ai +
+Inco).
+
+A verdict now prices one ROW — key `<vendor>/<id>` for a first-party sighting,
+bare id for an aggregator-only one — and `Verdict.vendor` names the host. An
+aggregator carries no host: it joins the one host that published the id, and
+when several hosts share it the sighting can corroborate none of them and stays
+an aggregator-only verdict. `diff_book` resolves through `verdict.model_id` plus
+`verdict.vendor`, never through the verdict dict's key.
+
+Ten days after the book re-key, the same collision was still live one layer up:
+the schema change had reached the write path and the diff, not the grouping.
+
+## Every consumer that looks a row up by wire id must name the vendor
+
+A bare id that two hosts publish resolves to None, so a lookup that worked
+while the id was unique silently stops pricing a model the day a second host's
+row lands. Inco entering the book did exactly that to two consumers:
+
+- bebri-chat's `_book_price_map` reads `ProviderSpec.price_vendor`. With Inco's
+  rows in the book, `zai` and `regolo` needed it too (their `glm-5.3-flash` and
+  `deepseek-v4.1-flash` became ambiguous), and the six local `inco:*` rows in
+  `data/llm-prices.json` became unmarked shadows and were deleted.
+- gllm's `pricing._book_entry` now looks up `(provider -> book vendor, wire id)`:
+  provider tags `gemini`/`kimi` map to book vendors google/moonshot, Azure
+  deployments stay unqualified (their `pricing_id` names a public vendor's
+  model), and the book id is the WIRE id, not the registry key — looking up
+  `deepseek-v4.1-flash` had matched `regolo/deepseek-v4.1-flash`, another
+  host's price, while DeepSeek's row is `deepseek/deepseek-flash`.
+
 # sources
 
 conversation 2026-12-02 — adding Inco AI to bebri-chat exposed the collision — uid: 711d9cdcba3b
 conversation 2026-12-09 — the re-key blinded `check` for a week — uid: 23aa7fbb2809
+conversation 2026-12-24 — IncoSource entered the book and exposed the bare-id grouping — uid: 2632dcdb1696
