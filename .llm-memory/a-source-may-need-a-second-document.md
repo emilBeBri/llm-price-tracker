@@ -24,6 +24,13 @@ Slug→id mapping takes the first NON-EMPTY id per slug: an index that lists a
 model twice, once bare, must not erase the mapping it already had. See
 [[vendor-qualified-book-keys]] for why the id, not the slug, is the key.
 
+The docs moved again in December 2026: model cells now link
+`[Mistral Large 4](/models/mistral-large-4-0.md)` (was
+`/llms/models/<slug>/llms.txt`), and the index is `/models.md` (the old
+`/llms/models/llms.txt` 301s there). Same join, new link shape: `_LINK` matches
+`/models/<slug>.md` and `companion_url` is the new index. A parser returning 0
+models for a *link* change is the tell — the table shape was identical.
+
 # sources
 
 conversation 2026-12-09 — repairing the Mistral parser — uid: 23aa7fbb2809

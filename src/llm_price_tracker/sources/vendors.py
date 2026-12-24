@@ -1484,7 +1484,7 @@ class MistralSource(Source):
     # the canonical API id lives here, one entry per model. Two requests, no
     # per-model fetch: the id is the whole reason for the join, and a docs slug
     # (`mistral-large-4-0`) is not an id anyone can call.
-    companion_url = 'https://docs.mistral.ai/llms/models/llms.txt'
+    companion_url = 'https://docs.mistral.ai/models.md'
     accept = 'text/markdown,text/plain,*/*'
     expect = ('mistral-large-4',)
 
@@ -1493,9 +1493,15 @@ class MistralSource(Source):
         'devstral-', 'mixtral-', 'open-mistral-', 'open-mixtral-',
         'open-codestral-', 'mathstral-', 'shieldstral-', 'timestral-',
     )
-    # A model cell is `[Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt)`.
-    _LINK = re.compile(r'\]\(/llms/models/([A-Za-z0-9.-]+)/llms\.txt\)')
-    # An index entry's API ids are backticked, after the link.
+    # A model cell is `[Mistral Large 4](/models/mistral-large-4-0.md)` — the
+    # same link shape in the pricing tables and in the models index, which is
+    # what lets the slug join the two. (The docs moved from
+    # `/llms/models/<slug>/llms.txt` links and a per-model `llms.txt` index to
+    # `.md` pages and a single `models.md` index in December 2026.)
+    _LINK = re.compile(r'\]\(/models/([A-Za-z0-9.-]+)\.md\)')
+    # An index entry's API ids are backticked after the link, canonical first:
+    # `(v26.10 · `mistral-large-4`, `mistral-large-4-0`, ...)` — the first is
+    # the id the API bills under, the rest are aliases.
     _INDEX_ID = re.compile(r'`([A-Za-z0-9._-]+)`')
     # `$0.15 (0.1275€) /M Tokens` — the explicit unit is part of the contract.
     # Cells without it (per-minute audio, per-1000-page OCR, a bare `$0.25`)

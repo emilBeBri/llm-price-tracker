@@ -12,33 +12,33 @@ MISTRAL_MD = '''# Pricing
 
 | Model | Input | Cached input | Output |
 | --- | --- | --- | --- |
-| [Z.ai GLM 5.3 Flash](/llms/models/zai-glm-5-3-flash/llms.txt) | $0.15 (0.1275€) /M Tokens | $0.03 (0.0255€) /M Tokens | $0.5 (0.425€) /M Tokens |
-| [Mistral Small 4](/llms/models/mistral-small-4-0-26-03/llms.txt) | $0.15 (0.1275€) /M Tokens | - | $0.6 (0.51€) /M Tokens |
-| [Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt) | $0.7 (0.595€) /M Tokens | $0.07 (0.0595€) /M Tokens | $2.1 (1.785€) /M Tokens |
-| [Ministral 3 (14B)](/llms/models/ministral-3-14b-25-12/llms.txt) | $0.2 (0.17€) /M Tokens | - | $0.2 (0.17€) /M Tokens |
-| [Ministral 3 (8B)](/llms/models/ministral-3-8b-25-12/llms.txt) | $0.15 (0.1275€) /M Tokens | - | $0.15 (0.1275€) /M Tokens |
-| [Ministral 3 (3B)](/llms/models/ministral-3-3b-25-12/llms.txt) | $0.1 (0.085€) /M Tokens | - | $0.1 (0.085€) /M Tokens |
-| [Mistral 7B](/llms/models/mistral-7b/llms.txt) | $0.25 (0.2€) | - | $0.25 (0.2€) |
+| [Z.ai GLM 5.3 Flash](/models/zai-glm-5-3-flash.md) | $0.15 (0.1275€) /M Tokens | $0.03 (0.0255€) /M Tokens | $0.5 (0.425€) /M Tokens |
+| [Mistral Small 4](/models/mistral-small-4-0-26-03.md) | $0.15 (0.1275€) /M Tokens | - | $0.6 (0.51€) /M Tokens |
+| [Mistral Large 4](/models/mistral-large-4-0.md) | $0.7 (0.595€) /M Tokens | $0.07 (0.0595€) /M Tokens | $2.1 (1.785€) /M Tokens |
+| [Ministral 3 (14B)](/models/ministral-3-14b-25-12.md) | $0.2 (0.17€) /M Tokens | - | $0.2 (0.17€) /M Tokens |
+| [Ministral 3 (8B)](/models/ministral-3-8b-25-12.md) | $0.15 (0.1275€) /M Tokens | - | $0.15 (0.1275€) /M Tokens |
+| [Ministral 3 (3B)](/models/ministral-3-3b-25-12.md) | $0.1 (0.085€) /M Tokens | - | $0.1 (0.085€) /M Tokens |
+| [Mistral 7B](/models/mistral-7b.md) | $0.25 (0.2€) | - | $0.25 (0.2€) |
 
 ## Audio models
 
 | Model | Input | Cached input | Output |
 | --- | --- | --- | --- |
-| [Voxtral Small](/llms/models/voxtral-small-25-07/llms.txt) | $0.004 (0.0034€) /Min | - | - |
+| [Voxtral Small](/models/voxtral-small-25-07.md) | $0.004 (0.0034€) /Min | - | - |
 '''
 
 # The companion index: slug -> the backticked API id, when a model has one.
 # Two duplicate entries are deliberate, in both directions.
 MISTRAL_INDEX = '''# Models
 
-- [Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt) (v26.10 · `mistral-large-4` · 1M context): flagship.
-- [Mistral Small 4](/llms/models/mistral-small-4-0-26-03/llms.txt) (v26.03 · `mistral-small-2603` · 128K context): small.
-- [Ministral 3 (14B)](/llms/models/ministral-3-14b-25-12/llms.txt) (v25.12 · `ministral-14b-2512` · 128K context): mid.
-- [Ministral 3 (8B)](/llms/models/ministral-3-8b-25-12/llms.txt) (v25.12 · `ministral-8b-2512` · 128K context): small.
-- [Ministral 3 (3B)](/llms/models/ministral-3-3b-25-12/llms.txt): listed without metadata first.
-- [Ministral 3 (3B)](/llms/models/ministral-3-3b-25-12/llms.txt) (v25.12 · `ministral-3b-2512` · 128K context): and then with it.
-- [Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt): listed again with no metadata.
-- [Mistral 7B](/llms/models/mistral-7b/llms.txt): no API id published.
+- [Mistral Large 4](/models/mistral-large-4-0.md) (v26.10 · `mistral-large-4` · 1M context): flagship.
+- [Mistral Small 4](/models/mistral-small-4-0-26-03.md) (v26.03 · `mistral-small-2603` · 128K context): small.
+- [Ministral 3 (14B)](/models/ministral-3-14b-25-12.md) (v25.12 · `ministral-14b-2512` · 128K context): mid.
+- [Ministral 3 (8B)](/models/ministral-3-8b-25-12.md) (v25.12 · `ministral-8b-2512` · 128K context): small.
+- [Ministral 3 (3B)](/models/ministral-3-3b-25-12.md): listed without metadata first.
+- [Ministral 3 (3B)](/models/ministral-3-3b-25-12.md) (v25.12 · `ministral-3b-2512` · 128K context): and then with it.
+- [Mistral Large 4](/models/mistral-large-4-0.md): listed again with no metadata.
+- [Mistral 7B](/models/mistral-7b.md): no API id published.
 '''
 
 EXPECTED = {
