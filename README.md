@@ -228,6 +228,8 @@ not inferred, and a price card cannot supply a usage count the API omitted.
 | `moonshot` | platform.kimi.ai chat-k3 pricing | markdown (MDX) |
 | `mistral` | docs.mistral.ai inference pricing | markdown |
 | `zai` | docs.z.ai pricing, every per-1M-token table | markdown |
+| `inco` | api.inco.ai `/v1/models` public catalogue | JSON |
+| `regolo` | regolo.ai pricing, CSS grid rows in EUR | HTML |
 | `llm-prices.com` | Simon Willison's aggregated feed | JSON |
 | `openrouter` | openrouter.ai `/api/v1/models` | JSON |
 
